@@ -21,8 +21,13 @@ describe('coupon format helpers', () => {
     const start = new Date(toStartOfDayIso('2026-11-23'));
     const end = new Date(toEndOfDayIso('2026-11-23'));
 
-    expect([start.getFullYear(), start.getMonth(), start.getDate(), start.getHours(), start.getMinutes()]).toEqual([2026, 10, 23, 0, 0]);
-    expect([end.getFullYear(), end.getMonth(), end.getDate(), end.getHours(), end.getMinutes(), end.getSeconds()]).toEqual([2026, 10, 23, 23, 59, 59]);
+    expect(start.toISOString()).toBe('2026-11-23T03:00:00.000Z');
+    expect(end.toISOString()).toBe('2026-11-24T02:59:59.999Z');
+  });
+
+  it('uses Argentina day boundaries regardless of the admin browser timezone', () => {
+    expect(toStartOfDayIso('2026-11-29')).toBe('2026-11-29T03:00:00.000Z');
+    expect(toEndOfDayIso('2026-11-29')).toBe('2026-11-30T02:59:59.999Z');
   });
 
   it('explains each status in Spanish', () => {

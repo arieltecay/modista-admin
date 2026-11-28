@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import CouponEditForm from './components/CouponEditForm';
 import CouponKpis from './components/CouponKpis';
 import CouponStatusBadge from './components/CouponStatusBadge';
 import RecentInscriptions from './components/RecentInscriptions';
@@ -10,6 +12,7 @@ import { discountLabel, formatDate, formatMoney, usageLabel } from './utils/form
 const conversion = (uses: number, started: number): string => (started > 0 ? `${Math.round((uses / started) * 100)} %` : '—');
 
 const CouponDetailPage = () => {
+  const [editing, setEditing] = useState(false);
   const { id } = useParams();
   const { state, reload } = useCouponDetail(id);
   const { busyId, toggle } = useToggleCoupon(reload);
@@ -49,10 +52,15 @@ const CouponDetailPage = () => {
             Vigencia: {formatDate(coupon.startsAt)} – {formatDate(coupon.endsAt)}
           </p>
         </div>
-        <button type="button" disabled={busyId !== null} onClick={() => toggle(coupon.id, !coupon.active)} className="rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50">
-          {coupon.active ? 'Pausar cupón' : 'Reanudar cupón'}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setEditing(true)} disabled={editing || busyId !== null} className="rounded-md border border-indigo-200 px-4 py-2 text-sm font-medium text-indigo-700 disabled:opacity-50">Editar cupón</button>
+          <button type="button" disabled={busyId !== null || editing} onClick={() => toggle(coupon.id, !coupon.active)} className="rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50">
+            {coupon.active ? 'Pausar cupón' : 'Reanudar cupón'}
+          </button>
+        </div>
       </header>
+
+      {editing && <CouponEditForm id={coupon.id} startsAt={coupon.startsAt} endsAt={coupon.endsAt} maxUses={coupon.maxUses} usedCount={coupon.usedCount} onSaved={() => { setEditing(false); reload(); }} onCancel={() => setEditing(false)} />}
 
       <CouponKpis
         title="Estadísticas del cupón"

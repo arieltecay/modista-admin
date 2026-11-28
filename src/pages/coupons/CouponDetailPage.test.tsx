@@ -107,6 +107,51 @@ describe('CouponDetailPage', () => {
     await waitFor(() => expect(service.getCoupon).toHaveBeenCalledTimes(2));
   });
 
+  it('expands the use limit of an exhausted coupon without changing its code or dates', async () => {
+    service.getCoupon.mockResolvedValue(detail({ code: 'MODISTA30', usedCount: 5, maxUses: 5, status: 'exhausted' }));
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: /editar cupón/i }));
+    expect(screen.getByText(/5 usos pagos/i)).toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText(/máximo de usos/i));
+    await userEvent.type(screen.getByLabelText(/máximo de usos/i), '10');
+    await userEvent.click(screen.getByRole('button', { name: /guardar cambios/i }));
+
+    await waitFor(() => expect(service.updateCoupon).toHaveBeenCalledWith('k1', { maxUses: 10 }));
+    await waitFor(() => expect(service.getCoupon).toHaveBeenCalledTimes(2));
+  });
+
+  it('rejects a limit below paid uses and keeps the form open after an API error', async () => {
+    service.getCoupon.mockResolvedValue(detail({ usedCount: 5, maxUses: 5, status: 'exhausted' }));
+    service.updateCoupon.mockRejectedValueOnce(new Error('Hay lugares reservados'));
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: /editar cupón/i }));
+    await userEvent.clear(screen.getByLabelText(/máximo de usos/i));
+    await userEvent.type(screen.getByLabelText(/máximo de usos/i), '4');
+    await userEvent.click(screen.getByRole('button', { name: /guardar cambios/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/usos pagos/i);
+    expect(service.updateCoupon).not.toHaveBeenCalled();
+
+    await userEvent.clear(screen.getByLabelText(/máximo de usos/i));
+    await userEvent.type(screen.getByLabelText(/máximo de usos/i), '6');
+    await userEvent.click(screen.getByRole('button', { name: /guardar cambios/i }));
+    expect(await screen.findByText('Hay lugares reservados')).toBeInTheDocument();
+    expect(screen.getByLabelText(/máximo de usos/i)).toHaveValue(6);
+  });
+
+  it('extends the end date through the full chosen day in Argentina', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: /editar cupón/i }));
+    const end = screen.getByLabelText('Hasta');
+    expect(end).toHaveValue('2026-11-30');
+    await userEvent.clear(end);
+    await userEvent.type(end, '2026-12-02');
+    await userEvent.click(screen.getByRole('button', { name: /guardar cambios/i }));
+
+    await waitFor(() => expect(service.updateCoupon).toHaveBeenCalledWith('k1', { endsAt: '2026-12-03T02:59:59.999Z' }));
+  });
+
   it('shows the error with a retry when the coupon cannot be loaded', async () => {
     service.getCoupon.mockRejectedValueOnce(new Error('No encontrado'));
     renderPage();

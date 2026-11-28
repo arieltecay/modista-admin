@@ -108,6 +108,9 @@ test('a coupon detail does not move sideways', async ({ page }) => {
   await page.goto('/admin/coupons/c1');
   await expect(page.getByText('Maximiliana G.')).toBeVisible();
   await expectNoSidewaysScroll(page, 'coupon-detail');
+  await page.getByRole('button', { name: 'Editar cupón' }).click();
+  await expect(page.getByRole('form', { name: 'Editar cupón' })).toBeVisible();
+  await expectNoSidewaysScroll(page, 'coupon-edit');
 });
 
 test('messages do not move sideways in the inbox, a conversation or any tab', async ({ page }) => {

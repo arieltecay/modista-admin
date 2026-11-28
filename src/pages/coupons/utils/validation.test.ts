@@ -73,8 +73,8 @@ describe('toCreateData', () => {
     const data = toCreateData(values({ code: ' modista20 ', courseId: '', maxUses: '50' }));
 
     expect(data).toMatchObject({ code: 'MODISTA20', type: 'percent', value: 20, courseId: null, maxUses: 50 });
-    expect(new Date(data.startsAt).getHours()).toBe(0);
-    expect(new Date(data.endsAt).getHours()).toBe(23);
+    expect(data.startsAt).toBe('2026-11-23T03:00:00.000Z');
+    expect(data.endsAt).toBe('2026-12-01T02:59:59.999Z');
   });
 
   it('sends null when the cap is empty', () => {

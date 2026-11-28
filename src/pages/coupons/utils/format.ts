@@ -28,16 +28,11 @@ export const discountLabel = (type: CouponKind, value: number): string =>
 
 export const usageLabel = (used: number, maxUses: number | null): string => (maxUses === null ? String(used) : `${used} / ${maxUses}`);
 
-const parseDay = (day: string): [number, number, number] => {
-  const [year, month, dayOfMonth] = day.split('-').map(Number);
-  return [year, month - 1, dayOfMonth];
-};
+/** Argentina uses UTC−03:00; coupon days must not depend on the admin browser's zone. */
+export const toStartOfDayIso = (day: string): string => new Date(`${day}T00:00:00.000-03:00`).toISOString();
 
-/** First instant of a local `YYYY-MM-DD` day, as ISO. */
-export const toStartOfDayIso = (day: string): string => new Date(...parseDay(day), 0, 0, 0, 0).toISOString();
-
-/** Last instant of a local `YYYY-MM-DD` day, as ISO, so the coupon works the whole last day. */
-export const toEndOfDayIso = (day: string): string => new Date(...parseDay(day), 23, 59, 59, 999).toISOString();
+/** Last instant of the chosen Argentina day, so the coupon works the whole last day. */
+export const toEndOfDayIso = (day: string): string => new Date(`${day}T23:59:59.999-03:00`).toISOString();
 
 /** A readable code the API accepts, e.g. `MODISTAK7Q2`. */
 export const generateCode = (): string => {
@@ -45,6 +40,5 @@ export const generateCode = (): string => {
   return `MODISTA${Array.from(random, (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join('')}`;
 };
 
-/** Today as a local `YYYY-MM-DD` day, the default start of a new coupon. */
-export const todayLocalDay = (now: Date = new Date()): string =>
-  [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+/** Today in Argentina as a `YYYY-MM-DD` day, the default start of a new coupon. */
+export const todayLocalDay = (now: Date = new Date()): string => formatDate(now.toISOString()).split('/').reverse().join('-');

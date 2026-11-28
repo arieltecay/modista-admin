@@ -27,6 +27,7 @@ const STATIC_ASSET_ORIGINS = new Set(['https://fonts.googleapis.com', 'https://f
 
 const MESSAGES_PATH = /^\/api\/chat\/(whatsapp|instagram)\/[^/]+$/;
 const SEND_PATH = /^\/api\/chat\/(whatsapp|instagram)\/[^/]+\/messages$/;
+const CONTROL_PATH = /^\/api\/chat\/whatsapp\/[^/]+\/control$/;
 
 /** Every call the Messages section makes today, with the fake answer. Anything else is unexpected. */
 const answer = (method: string, path: string): unknown => {
@@ -38,6 +39,8 @@ const answer = (method: string, path: string): unknown => {
   if (method === 'GET' && path === '/api/dashboard/unread-messages') return { unreadCount: 2 };
   if (method === 'GET' && MESSAGES_PATH.test(path)) return messages;
   if (method === 'POST' && SEND_PATH.test(path)) return { _id: 'sent', direction: 'outbound', status: 'sent' };
+  if (method === 'GET' && CONTROL_PATH.test(path)) return { mode: 'bot', resumeAt: null };
+  if (method === 'PUT' && CONTROL_PATH.test(path)) return { mode: 'human', resumeAt: '2026-11-29T03:00:00.000Z' };
   if (method === 'POST' && path === '/api/chat/read-all') return { message: 'ok', modifiedCount: 2 };
   if (method === 'DELETE' && /^\/api\/chat\/messages\/[^/]+$/.test(path)) return { message: 'Mensaje eliminado' };
   return undefined;

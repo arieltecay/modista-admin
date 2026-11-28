@@ -9,6 +9,8 @@ const chat = vi.hoisted(() => ({
   getChats: vi.fn(),
   getMessages: vi.fn(),
   sendMessage: vi.fn(),
+  getControl: vi.fn().mockResolvedValue({ mode: 'bot', resumeAt: null }),
+  setControl: vi.fn(),
   markAllAsRead: vi.fn(),
   deleteMessage: vi.fn(),
   clearChat: vi.fn(),

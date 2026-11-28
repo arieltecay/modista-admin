@@ -4,7 +4,7 @@ import { FaPaperPlane } from 'react-icons/fa';
 import type { ComposerProps } from './types';
 
 /** Manual reply. Enter sends, Shift+Enter adds a line. The draft is only cleared by the parent on success. */
-export const Composer = ({ value, sending, onChange, onSend, blockedReason }: ComposerProps) => {
+export const Composer = ({ value, sending, onChange, onSend, blockedReason, notice }: ComposerProps) => {
   const hintId = useId();
   const blocked = Boolean(blockedReason);
 
@@ -26,6 +26,7 @@ export const Composer = ({ value, sending, onChange, onSend, blockedReason }: Co
       {blockedReason && (
         <p id={hintId} className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{blockedReason}</p>
       )}
+      {!blockedReason && notice && <p className="px-1 text-xs text-slate-500">{notice}</p>}
       <div className="flex items-end gap-2">
         <label className="flex-1">
           <span className="sr-only">Respuesta manual</span>

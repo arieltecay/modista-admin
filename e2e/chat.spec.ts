@@ -53,6 +53,20 @@ test('opens a conversation, labels comments and goes back on mobile', async ({ p
   }
 });
 
+test('shows who answers a WhatsApp chat and takes it over without overflowing', async ({ page }) => {
+  await whatsappChat(page).click();
+
+  await expect(page.getByText('Mila responde esta conversación')).toBeVisible();
+  await expect(page.getByText('Si respondés, Mila deja de contestar esta conversación por 12 h.')).toBeVisible();
+  await page.getByRole('button', { name: 'Tomar control' }).click();
+
+  await expect(page.getByRole('button', { name: 'Devolver a Mila' })).toBeVisible();
+  await expect(page.getByText(/Estás respondiendo vos/)).toBeVisible();
+  const puts = api.calls.filter(({ call }) => call.startsWith('PUT'));
+  expect(puts).toEqual([{ call: `PUT /api/chat/whatsapp/${WHATSAPP_ID}/control`, body: { mode: 'human' } }]);
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+});
+
 test('sends a manual reply with the same request as today', async ({ page }) => {
   await whatsappChat(page).click();
 

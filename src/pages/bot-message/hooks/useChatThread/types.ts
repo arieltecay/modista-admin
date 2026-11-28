@@ -29,6 +29,8 @@ export interface ChatThreadState {
   canReply: boolean;
   setDraft: (value: string) => void;
   select: (target: ThreadTarget) => void;
+  /** Reloads the open conversation in the background (polling); does nothing when none is open. */
+  refresh: () => void;
   close: () => void;
   send: () => Promise<void>;
   removeMessage: (id: string) => Promise<boolean>;

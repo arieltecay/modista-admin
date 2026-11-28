@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // HTTP contract of the Messages section: route, method and body of every call.
-const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), delete: vi.fn() }));
+const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }));
 vi.mock('./config/apiClient', () => ({ apiClient: api }));
 
 import * as chat from './chatService';
@@ -14,8 +14,11 @@ describe('chatService contract', () => {
   it.each([
     ['getChats', () => chat.getChats(), 'get', ['/chat']],
     ['getMessages', () => chat.getMessages('instagram', 'ig1'), 'get', ['/chat/instagram/ig1']],
+    ['getMessages in the background', () => chat.getMessages('whatsapp', '549', { markRead: false }), 'get', ['/chat/whatsapp/549', { params: { markRead: false } }]],
     ['sendMessage', () => chat.sendMessage('whatsapp', '549', 'hola'), 'post', ['/chat/whatsapp/549/messages', { body: 'hola' }]],
     ['markAllAsRead', () => chat.markAllAsRead(), 'post', ['/chat/read-all']],
+    ['getControl', () => chat.getControl('whatsapp', '549'), 'get', ['/chat/whatsapp/549/control']],
+    ['setControl', () => chat.setControl('whatsapp', '549', 'bot'), 'put', ['/chat/whatsapp/549/control', { mode: 'bot' }]],
     ['deleteMessage', () => chat.deleteMessage('m1'), 'delete', ['/chat/messages/m1']],
     ['clearChat', () => chat.clearChat('whatsapp', '549'), 'delete', ['/chat/whatsapp/549/clear']],
     ['getTemplates', () => chat.getTemplates(), 'get', ['/notifications/whatsapp/templates']],

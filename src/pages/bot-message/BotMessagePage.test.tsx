@@ -14,6 +14,8 @@ const chat = vi.hoisted(() => ({
   markAllAsRead: vi.fn(),
   deleteMessage: vi.fn(),
   clearChat: vi.fn(),
+  getControl: vi.fn(),
+  setControl: vi.fn(),
 }));
 vi.mock('@/services/chatService', () => chat);
 
@@ -42,6 +44,8 @@ vi.mock('./tabs/EnrollmentTab', () => ({ default: () => <p>enrollment-tab</p> })
 import BotMessagePage from './BotMessagePage';
 
 const FIRST_MESSAGE = 'Hola, quiero info del curso';
+const BOT_CONTROL = { mode: 'bot', resumeAt: null };
+const HUMAN_CONTROL = { mode: 'human', resumeAt: '2026-11-29T03:00:00.000Z' };
 const EMPTY_THREAD = 'Elegí una conversación para ver los mensajes.';
 const composer = () => screen.getByLabelText('Respuesta manual');
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
@@ -83,6 +87,8 @@ describe('BotMessagePage', () => {
     chat.markAllAsRead.mockReset().mockResolvedValue({ modifiedCount: 3 });
     chat.deleteMessage.mockReset().mockResolvedValue({});
     chat.clearChat.mockReset().mockResolvedValue({});
+    chat.getControl.mockReset().mockResolvedValue(BOT_CONTROL);
+    chat.setControl.mockReset().mockResolvedValue(BOT_CONTROL);
     faq.createFAQ.mockReset().mockResolvedValue({});
     notify.success.mockReset();
     notify.error.mockReset();
@@ -340,6 +346,80 @@ describe('BotMessagePage', () => {
       expect(chat.getChats).toHaveBeenCalledTimes(2);
       expect(composer()).toHaveValue('borrador');
       expect(threadHeading()).toHaveTextContent(WHATSAPP_ID);
+    });
+
+    it('refreshes the open conversation and who answers it every 10 seconds', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      render(<BotMessagePage />);
+      await user.click(await screen.findByRole('button', { name: new RegExp(`\\+${WHATSAPP_ID}`) }));
+      await screen.findByText('Te escribimos por privado');
+      chat.getMessages.mockResolvedValue([...messages, { _id: 'm6', direction: 'inbound', body: 'Sigo acá', timestamp: '2026-11-22T12:05:00.000Z' }]);
+      chat.getControl.mockResolvedValue(HUMAN_CONTROL);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10_000);
+      });
+
+      expect(await screen.findByText('Sigo acá')).toBeInTheDocument();
+      expect(screen.getByText(/Estás respondiendo vos/)).toBeInTheDocument();
+    });
+  });
+
+  describe('who answers', () => {
+    it('shows that Mila answers a WhatsApp chat and warns that replying takes it over', async () => {
+      await openWhatsappChat();
+
+      expect(await screen.findByText('Mila responde esta conversación')).toBeInTheDocument();
+      expect(screen.getByText('Si respondés, Mila deja de contestar esta conversación por 12 h.')).toBeInTheDocument();
+      expect(chat.getControl).toHaveBeenCalledWith('whatsapp', WHATSAPP_ID);
+    });
+
+    it('switches to "you are answering" after a manual reply', async () => {
+      const user = await openWhatsappChat();
+      await screen.findByText('Mila responde esta conversación');
+      chat.getControl.mockResolvedValue(HUMAN_CONTROL);
+
+      await user.type(composer(), 'Hola, soy Mica{Enter}');
+
+      expect(await screen.findByText(/Estás respondiendo vos/)).toBeInTheDocument();
+      expect(chat.sendMessage).toHaveBeenCalledWith('whatsapp', WHATSAPP_ID, 'Hola, soy Mica');
+      expect(screen.queryByText('Si respondés, Mila deja de contestar esta conversación por 12 h.')).not.toBeInTheDocument();
+    });
+
+    it('shows the person in control even when the manual reply fails, as the API already took the chat', async () => {
+      chat.sendMessage.mockRejectedValue(new Error('500'));
+      const user = await openWhatsappChat();
+      await screen.findByText('Mila responde esta conversación');
+      chat.getControl.mockResolvedValue(HUMAN_CONTROL);
+
+      await user.type(composer(), 'Hola{Enter}');
+
+      expect(await screen.findByText(/Estás respondiendo vos/)).toBeInTheDocument();
+      expect(notify.error).toHaveBeenCalledWith('No se pudo enviar el mensaje');
+    });
+
+    it('takes the chat without writing and gives it back to Mila', async () => {
+      const user = await openWhatsappChat();
+      chat.setControl.mockResolvedValueOnce(HUMAN_CONTROL);
+
+      await user.click(await screen.findByRole('button', { name: 'Tomar control' }));
+      expect(chat.setControl).toHaveBeenLastCalledWith('whatsapp', WHATSAPP_ID, 'human');
+      await user.click(await screen.findByRole('button', { name: 'Devolver a Mila' }));
+
+      expect(chat.setControl).toHaveBeenLastCalledWith('whatsapp', WHATSAPP_ID, 'bot');
+      expect(await screen.findByText('Mila responde esta conversación')).toBeInTheDocument();
+    });
+
+    it('does not offer it for Instagram yet', async () => {
+      const user = userEvent.setup();
+      render(<BotMessagePage />);
+
+      await user.click(await screen.findByRole('button', { name: new RegExp(instagramChat._id.platform_id) }));
+      await waitFor(() => expect(threadHeading()).toHaveTextContent(instagramChat._id.platform_id));
+
+      expect(screen.queryByRole('button', { name: 'Tomar control' })).not.toBeInTheDocument();
+      expect(chat.getControl).not.toHaveBeenCalled();
     });
   });
 

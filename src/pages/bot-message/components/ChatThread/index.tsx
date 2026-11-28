@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { FaArrowLeft, FaRobot, FaTrash } from 'react-icons/fa';
+import { BotControl } from '../BotControl';
 import { Composer } from '../Composer';
 import { MessageBubble } from '../MessageBubble';
 import type { ChatThreadProps } from './types';
@@ -19,7 +20,7 @@ const ThreadBody = ({ messages, status, onDeleteMessage, onSaveAsFaq }: ChatThre
 
 /** Right column of the inbox: the open conversation, its actions and the manual reply. */
 export const ChatThread = (props: ChatThreadProps) => {
-  const { title, channel, messages, draft, sending, onDraftChange, onSend, onBack, onClear, replyBlockedReason } = props;
+  const { title, channel, messages, draft, sending, onDraftChange, onSend, onBack, onClear, replyBlockedReason, replyNotice, control } = props;
   const endRef = useRef<HTMLDivElement>(null);
   // Scroll only when a message arrives or the conversation changes: typing or polling must not move the reader.
   const lastMessageId = messages[messages.length - 1]?.id;
@@ -57,11 +58,12 @@ export const ChatThread = (props: ChatThreadProps) => {
           <FaTrash aria-hidden="true" /> Limpiar historial
         </button>
       </header>
+      {control && <BotControl {...control} />}
       <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50 p-4">
         <ThreadBody {...props} />
         <div ref={endRef} />
       </div>
-      <Composer value={draft} sending={sending} onChange={onDraftChange} onSend={onSend} blockedReason={replyBlockedReason} />
+      <Composer value={draft} sending={sending} onChange={onDraftChange} onSend={onSend} blockedReason={replyBlockedReason} notice={replyNotice} />
     </section>
   );
 };

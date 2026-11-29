@@ -18,15 +18,18 @@ export const useChatThread = (onHistoryChanged: () => void): ChatThreadState => 
   const latestLoad = useRef(0);
   const sendingRef = useRef(false);
 
-  const load = useCallback(async (target: ThreadTarget) => {
+  /** `quiet`: a background refresh. It does not mark messages as read and, if it fails, keeps them on screen. */
+  const load = useCallback(async (target: ThreadTarget, quiet = false) => {
     const requestId = ++latestLoad.current;
     try {
-      const data: unknown = await chatService.getMessages(target.platform, target.platformId);
+      const data: unknown = await (quiet
+        ? chatService.getMessages(target.platform, target.platformId, { markRead: false })
+        : chatService.getMessages(target.platform, target.platformId));
       if (requestId !== latestLoad.current || currentKey.current !== target.key) return;
       setMessages(toChatMessages(data));
       setMessagesStatus('ready');
     } catch {
-      if (requestId === latestLoad.current && currentKey.current === target.key) setMessagesStatus('error');
+      if (!quiet && requestId === latestLoad.current && currentKey.current === target.key) setMessagesStatus('error');
     }
   }, []);
 
@@ -37,6 +40,10 @@ export const useChatThread = (onHistoryChanged: () => void): ChatThreadState => 
     setMessagesStatus('loading');
     load(target);
   }, [load]);
+
+  const refresh = useCallback(() => {
+    if (selected) load(selected, true);
+  }, [load, selected]);
 
   const close = useCallback(() => {
     currentKey.current = null;
@@ -118,6 +125,7 @@ export const useChatThread = (onHistoryChanged: () => void): ChatThreadState => 
     canReply: canReplyTo(selected, messages, messagesStatus),
     setDraft,
     select,
+    refresh,
     close,
     send,
     removeMessage,

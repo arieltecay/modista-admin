@@ -1,11 +1,19 @@
 import { apiClient } from './config/apiClient';
 
 export const getChats = () => apiClient.get('/chat');
-export const getMessages = (platform: string, platformId: string) => apiClient.get(`/chat/${platform}/${platformId}`);
+/** `markRead: false` is a background refresh: the API returns the messages without marking them as read. */
+export const getMessages = (platform: string, platformId: string, options?: { markRead: false }) =>
+  options ? apiClient.get(`/chat/${platform}/${platformId}`, { params: options }) : apiClient.get(`/chat/${platform}/${platformId}`);
 export const sendMessage = (platform: string, platformId: string, body: string) => 
   apiClient.post(`/chat/${platform}/${platformId}/messages`, { body });
 
 export const markAllAsRead = () => apiClient.post('/chat/read-all');
+
+/** Who answers a conversation: `human` keeps the bot quiet for 12 h; `bot` gives it back. WhatsApp only for now. */
+export const getControl = (platform: string, platformId: string) =>
+  apiClient.get(`/chat/${platform}/${encodeURIComponent(platformId)}/control`);
+export const setControl = (platform: string, platformId: string, mode: 'bot' | 'human') =>
+  apiClient.put(`/chat/${platform}/${encodeURIComponent(platformId)}/control`, { mode });
 export const deleteMessage = (messageId: string) => apiClient.delete(`/chat/messages/${messageId}`);
 export const clearChat = (platform: string, platformId: string) => apiClient.delete(`/chat/${platform}/${platformId}/clear`);
 

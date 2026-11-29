@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 - Cuponera: permite ampliar el límite de usos y ajustar la vigencia de un cupón existente; las fechas cierran según la hora argentina.
+- Bandeja: en chats de WhatsApp, "Tomar control" / "Devolver a Mila" y aviso de cuándo vuelve el bot; responder a mano toma el chat solo. La conversación abierta se actualiza cada 10 s.
 - Facturas: emitir la nota de crédito de una factura autorizada (con motivo y confirmación), verla, reenviarla o reintentarla.
 - Facturas entra sin scroll lateral a 1440 px y se ve como tarjetas en celular; los modales vuelven a dejar ver la página detrás.
 - Mensajes, Adquisición y Cuponera ya no se desplazan hacia los costados en celular; sus tablas se ven como tarjetas.

@@ -63,4 +63,38 @@ describe('useChatThread', () => {
     expect(result.current.messages.map(item => item.id)).toEqual(['a2']);
     expect(result.current.messagesStatus).toBe('ready');
   });
+
+  it('refreshes the open conversation in place, so new messages show up while answering by hand', async () => {
+    chat.getMessages.mockResolvedValueOnce([message('a1')]).mockResolvedValueOnce([message('a1'), message('a2')]);
+    const { result } = renderHook(() => useChatThread(vi.fn()));
+    act(() => result.current.select(whatsapp));
+    await waitFor(() => expect(result.current.messages.map(item => item.id)).toEqual(['a1']));
+
+    act(() => result.current.refresh());
+
+    expect(result.current.messagesStatus).toBe('ready');
+    await waitFor(() => expect(result.current.messages.map(item => item.id)).toEqual(['a1', 'a2']));
+    // Opening marks the messages as read; a background refresh must not, or nobody would notice them.
+    expect(chat.getMessages.mock.calls).toEqual([['whatsapp', 'customer-a'], ['whatsapp', 'customer-a', { markRead: false }]]);
+  });
+
+  it('keeps the messages on screen when a refresh fails', async () => {
+    chat.getMessages.mockResolvedValueOnce([message('a1')]).mockRejectedValueOnce(new Error('down'));
+    const { result } = renderHook(() => useChatThread(vi.fn()));
+    act(() => result.current.select(whatsapp));
+    await waitFor(() => expect(result.current.messages.map(item => item.id)).toEqual(['a1']));
+
+    await act(async () => result.current.refresh());
+
+    expect(result.current.messagesStatus).toBe('ready');
+    expect(result.current.messages.map(item => item.id)).toEqual(['a1']);
+  });
+
+  it('does nothing on refresh when no conversation is open', () => {
+    const { result } = renderHook(() => useChatThread(vi.fn()));
+
+    act(() => result.current.refresh());
+
+    expect(chat.getMessages).not.toHaveBeenCalled();
+  });
 });

@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import * as chatService from '../../../../services/chatService';
 import { notify } from '../../../../components/shared/Toast';
+import { usePolling } from '../usePolling';
 import { readAllMessage, toChatSummaries } from './normalize';
 import type { ChatListState, ChatSummary, ListStatus } from './types';
-
-export const POLL_INTERVAL_MS = 10_000;
 
 /**
  * Conversation list. While `active` and the browser tab is visible, refreshes every 10 s.
@@ -29,28 +28,7 @@ export const useChatList = (active: boolean, onReadAll: () => void): ChatListSta
     }
   }, []);
 
-  useEffect(() => {
-    if (!active) return;
-    let timer: number | undefined;
-    const stop = () => window.clearInterval(timer);
-    const start = () => {
-      stop();
-      timer = window.setInterval(reload, POLL_INTERVAL_MS);
-    };
-    const onVisibilityChange = () => {
-      if (document.visibilityState !== 'visible') return stop();
-      reload();
-      start();
-    };
-
-    reload();
-    if (document.visibilityState === 'visible') start();
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => {
-      stop();
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-    };
-  }, [active, reload]);
+  usePolling(active, reload, { immediate: true });
 
   const markAllAsRead = useCallback(async () => {
     setMarkingAllRead(true);

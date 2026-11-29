@@ -7,19 +7,20 @@ import { ChatList } from '../components/ChatList';
 import { ChatThread } from '../components/ChatThread';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useChatList } from '../hooks/useChatList';
-import { useChatThread } from '../hooks/useChatThread';
+import { useOpenConversation } from '../hooks/useOpenConversation';
 import { toListEntries, toThreadMessages, matchesFilters } from '../utils/inboxView';
 import { channelLabel, fullChatId } from '../utils/channels';
 import type { ChannelFilter, ConversationsTabProps, InboxDialog } from './types';
 
 const COMMENT_ONLY_REASON =
   'Esta persona solo comentó una publicación. Instagram no permite responderle a mano hasta que te escriba por mensaje directo.';
+const TAKEOVER_NOTICE = 'Si respondés, Mila deja de contestar esta conversación por 12 h.';
 
 /** Inbox: conversation list + open conversation. Stays mounted while hidden so selection and drafts survive tab changes. */
 const ConversationsTab = ({ active }: ConversationsTabProps) => {
   const { refreshUnreadCount } = useNotifications();
   const list = useChatList(active, refreshUnreadCount);
-  const thread = useChatThread(list.reload);
+  const { thread, control, send } = useOpenConversation(active, list.reload);
   const [filter, setFilter] = useState<ChannelFilter>('all');
   const [query, setQuery] = useState('');
   const [showList, setShowList] = useState(true);
@@ -93,12 +94,14 @@ const ConversationsTab = ({ active }: ConversationsTabProps) => {
           draft={thread.draft}
           sending={thread.sending}
           onDraftChange={thread.setDraft}
-          onSend={thread.send}
+          onSend={send}
           onBack={() => setShowList(true)}
           onClear={() => setDialog({ type: 'clear' })}
           onDeleteMessage={id => setDialog({ type: 'delete', id })}
           onSaveAsFaq={question => setDialog({ type: 'faq', question })}
           replyBlockedReason={thread.canReply ? undefined : COMMENT_ONLY_REASON}
+          replyNotice={control.available && control.control?.mode !== 'human' ? TAKEOVER_NOTICE : undefined}
+          control={control.available ? { control: control.control, status: control.status, saving: control.saving, onChange: control.setMode } : undefined}
         />
       </div>
 

@@ -7,6 +7,7 @@ const InscriptionsListMobile: React.FC<InscriptionsListMobileProps> = ({
   inscriptions,
   loading,
   handlePaymentStatusUpdate,
+  handleIssueInvoice,
   handleSendCourseEmail,
   showDepositFeature = false,
   onDepositClick,
@@ -79,7 +80,7 @@ const InscriptionsListMobile: React.FC<InscriptionsListMobileProps> = ({
               {inscription.paymentStatus === 'pending' && (
                 <div className="flex gap-2">
                   <button
-                    onClick={() => handlePaymentStatusUpdate(inscription._id, 'paid')}
+                    onClick={() => handlePaymentStatusUpdate(inscription, 'paid')}
                     className="bg-green-500 text-white px-3 py-1 text-xs rounded hover:bg-green-600 transition-colors"
                     disabled={loading}
                   >
@@ -98,13 +99,11 @@ const InscriptionsListMobile: React.FC<InscriptionsListMobileProps> = ({
               )}
               {inscription.paymentStatus === 'paid' && (
                 <div className="flex gap-2">
-                  <button
-                    onClick={() => handlePaymentStatusUpdate(inscription._id, 'pending')}
+                  {inscription.paymentSource !== 'manual' && !inscription.invoiceStatus && <button
+                    onClick={() => handlePaymentStatusUpdate(inscription, 'pending')}
                     className="bg-gray-500 text-white px-2 py-1 text-xs rounded hover:bg-gray-600 transition-colors"
                     disabled={loading}
-                  >
-                    Revertir
-                  </button>
+                  >Revertir</button>}
                   <button
                     onClick={() => handleSendCourseEmail(inscription)}
                     className="bg-blue-500 text-white px-3 py-1 text-xs rounded hover:bg-blue-600 transition-colors"
@@ -112,6 +111,9 @@ const InscriptionsListMobile: React.FC<InscriptionsListMobileProps> = ({
                   >
                     Video
                   </button>
+                  {inscription.paymentSource === 'manual' && !inscription.invoiceStatus && (
+                    <button onClick={() => handleIssueInvoice(inscription)} disabled={loading} className="bg-amber-600 text-white px-3 py-1 text-xs rounded">Factura</button>
+                  )}
                 </div>
               )}
             </div>

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('../config/apiClient', () => ({ apiClient: api }));
 
-import { issueCreditNote, listInvoices, resendCreditNote, resendInvoice, retryCreditNote, retryInvoice } from './invoiceService';
+import { issueCreditNote, issueManualInvoice, listInvoices, resendCreditNote, resendInvoice, retryCreditNote, retryInvoice } from './invoiceService';
 
 describe('invoiceService', () => {
   beforeEach(() => {
@@ -46,5 +46,10 @@ describe('invoiceService', () => {
 
     expect(api.post).toHaveBeenNthCalledWith(1, '/invoices/abc/retry');
     expect(api.post).toHaveBeenNthCalledWith(2, '/invoices/abc/resend');
+  });
+
+  it('requests one manual invoice by inscription id', async () => {
+    await issueManualInvoice('inscription-1', 18500);
+    expect(api.post).toHaveBeenCalledWith('/invoices/inscriptions/inscription-1/issue', { total: 18500 });
   });
 });

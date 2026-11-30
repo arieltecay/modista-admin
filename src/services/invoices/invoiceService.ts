@@ -11,6 +11,10 @@ export const retryInvoice = (id: string): Promise<RetryInvoiceResult> => apiClie
 /** POST /api/invoices/:id/resend — vuelve a mandar el mail con el link a la factura. */
 export const resendInvoice = (id: string): Promise<{ sent: boolean }> => apiClient.post(`/invoices/${id}/resend`);
 
+/** POST /api/invoices/inscriptions/:id/issue — factures an older confirmed manual payment. */
+export const issueManualInvoice = (inscriptionId: string, total: number): Promise<{ status: 'pending' | 'authorized' | 'failed'; emailed: boolean }> =>
+  apiClient.post(`/invoices/inscriptions/${inscriptionId}/issue`, { total });
+
 /** POST /api/invoices/:id/credit-note — anula la factura completa con una nota de crédito; no devuelve el dinero. */
 export const issueCreditNote = (id: string, reason: string): Promise<RetryInvoiceResult> =>
   apiClient.post(`/invoices/${id}/credit-note`, { reason });

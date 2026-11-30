@@ -1,7 +1,7 @@
 import React from 'react';
 import Spinner from '../../../components/shared/Spinner';
 import { FaSort, FaSortUp, FaSortDown } from 'react-icons/fa';
-import { SortableHeaderProps, InscriptionsTableDesktopProps, TurnoData } from './types';
+import { SortableHeaderProps, InscriptionsTableDesktopProps } from './types';
 import { formatDateTime } from '@/utils/date-utils';
 
 const SortableHeader: React.FC<SortableHeaderProps> = ({ children, name, sortConfig, onSort }) => {
@@ -31,6 +31,7 @@ const InscriptionsTableDesktop: React.FC<InscriptionsTableDesktopProps> = ({
   inscriptions,
   loading,
   handlePaymentStatusUpdate,
+  handleIssueInvoice,
   sortConfig,
   handleSort,
   handleSendCourseEmail,
@@ -135,7 +136,7 @@ const InscriptionsTableDesktop: React.FC<InscriptionsTableDesktopProps> = ({
                     {inscription.paymentStatus === 'pending' && (
                       <div className="flex gap-1">
                         <button
-                          onClick={() => handlePaymentStatusUpdate(inscription._id, 'paid')}
+                          onClick={() => handlePaymentStatusUpdate(inscription, 'paid')}
                           className="bg-green-600 hover:bg-green-700 text-white px-2 py-1 text-[10px] font-black rounded shadow-sm transition-all uppercase"
                           disabled={loading}
                         >
@@ -154,13 +155,11 @@ const InscriptionsTableDesktop: React.FC<InscriptionsTableDesktopProps> = ({
                     )}
                     {inscription.paymentStatus === 'paid' && (
                       <div className="flex gap-1">
-                        <button
-                          onClick={() => handlePaymentStatusUpdate(inscription._id, 'pending')}
+                        {inscription.paymentSource !== 'manual' && !inscription.invoiceStatus && <button
+                          onClick={() => handlePaymentStatusUpdate(inscription, 'pending')}
                           className="bg-gray-400 hover:bg-gray-500 text-white px-2 py-1 text-[10px] font-black rounded shadow-sm transition-all uppercase"
                           disabled={loading}
-                        >
-                          REV
-                        </button>
+                        >REV</button>}
                         <button
                           onClick={() => handleSendCourseEmail(inscription)}
                           className="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 text-[10px] font-black rounded shadow-sm transition-all uppercase"
@@ -168,6 +167,9 @@ const InscriptionsTableDesktop: React.FC<InscriptionsTableDesktopProps> = ({
                         >
                           VIDEO
                         </button>
+                        {inscription.paymentSource === 'manual' && !inscription.invoiceStatus && (
+                          <button onClick={() => handleIssueInvoice(inscription)} disabled={loading} className="bg-amber-600 hover:bg-amber-700 text-white px-2 py-1 text-[10px] font-black rounded shadow-sm uppercase">FACTURA</button>
+                        )}
                       </div>
                     )}
                   </div>

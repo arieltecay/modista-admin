@@ -70,10 +70,12 @@ export const getInscriptionsCount = (excludeWorkshops?: boolean): Promise<Inscri
 
 export const updateInscriptionPaymentStatus = (
     inscriptionId: string,
-    paymentStatus: 'pending' | 'paid'
-): Promise<Inscription> =>
+    paymentStatus: 'pending' | 'paid',
+    amount?: number
+): Promise<{ transitioned: boolean; invoice?: { kind: string; status?: 'pending' | 'authorized' | 'failed'; emailed?: boolean; reason?: string } }> =>
     apiClient.patch(`/inscriptions/${inscriptionId}/payment-status`, {
-        paymentStatus
+        paymentStatus,
+        ...(amount !== undefined ? { amount } : {})
     });
 
 export const updateInscriptionDeposit = (

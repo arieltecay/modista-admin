@@ -170,15 +170,15 @@ const DashboardPage = () => {
             <p className="text-xs text-slate-400">Estados guardados en el sistema</p>
           </div>
         </div>
-        <dl className="mt-7 space-y-4">
+        <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {[
             ['Enviados', whatsAppStats?.sent],
             ['Entregados', whatsAppStats?.delivered],
             ['Leídos', whatsAppStats?.read],
           ].map(([label, value]) => (
-            <div key={label} className="flex items-center justify-between border-b border-white/10 pb-3 last:border-0">
+            <div key={label} className="rounded-xl bg-white/5 px-4 py-3">
               <dt className="text-sm text-slate-300">{label}</dt>
-              <dd className="text-lg font-bold">{isLoading ? '—' : Number(value ?? 0).toLocaleString('es-AR')}</dd>
+              <dd className="mt-1 text-2xl font-bold">{isLoading ? '—' : Number(value ?? 0).toLocaleString('es-AR')}</dd>
             </div>
           ))}
         </dl>

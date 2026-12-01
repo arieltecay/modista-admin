@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Dashboard de ventas: se retira la tabla "Campañas con UTM registradas" y deja de pedir `/analytics/traffic`. (chore/dashboard-sin-tabla-utm)
 - Inscripciones permite confirmar el importe transferido y emitir Factura C para pagos nuevos y anteriores. (Facturación manual)
 - Cuponera: permite ampliar el límite de usos y ajustar la vigencia de un cupón existente; las fechas cierran según la hora argentina.
 - Bandeja: en chats de WhatsApp, "Tomar control" / "Devolver a Mila" y aviso de cuándo vuelve el bot; responder a mano toma el chat solo. La conversación abierta se actualiza cada 10 s.

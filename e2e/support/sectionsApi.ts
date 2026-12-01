@@ -52,12 +52,24 @@ const ANSWERS: Record<string, unknown> = {
   '/api/admin/acquisition/live': liveResponse(),
   '/api/admin/acquisition/journeys': { ...journeys, data: { journeys: journeys.data.journeys.map((journey) => ({ ...journey, landingSlug: LONG_VALUE })) } },
   [`/api/admin/acquisition/journeys/${VISIT_ID}`]: journeyDetailResponse(LONG_VALUE),
+  '/api/dashboard/stats': { totalRevenue: 987654321, totalInscriptions: 1240, paidInscriptions: 815 },
+  '/api/dashboard/performance': [
+    { _id: 'course-1', courseTitle: LONG_TITLE, totalInscribed: 1240, paidInscribed: 815 },
+    { _id: 'course-2', courseTitle: 'Moldería básica', totalInscribed: 12, paidInscribed: 0 },
+  ],
+  '/api/dashboard/meta-whatsapp': { sent: 123456, delivered: 120034, read: 98765 },
+  '/api/funnel/stats': { funnel: [{ step: 'course_detail_view', uniqueSessions: 5400 }, { step: LONG_VALUE, uniqueSessions: 12 }] },
 };
 
 const FILTERS = ['from', 'to', 'timezone'];
+const DASHBOARD_RANGE = ['startDate', 'endDate'];
 const REPORT = [...FILTERS, 'reportingMode', 'perspective', 'outcomeWindowDays'];
 /** Query params each path sends today; any other makes the call unexpected. */
 const PARAMS: Record<string, string[]> = {
+  '/api/dashboard/stats': DASHBOARD_RANGE,
+  '/api/dashboard/performance': DASHBOARD_RANGE,
+  '/api/dashboard/meta-whatsapp': DASHBOARD_RANGE,
+  '/api/funnel/stats': DASHBOARD_RANGE,
   '/api/coupons': ['page', 'limit'],
   '/api/invoices': ['page', 'limit'],
   '/api/admin/acquisition/overview': REPORT,

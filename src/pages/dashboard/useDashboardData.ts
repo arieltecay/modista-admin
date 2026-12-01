@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getTrafficData } from '../../services/analytics/analyticsService';
 import { getDashboardData } from '../../services/dashboard/dashboardService';
 import type {
   CoursePerformance,
   DashboardData,
   FunnelStats,
   GeneralStats,
-  TrafficData,
   WhatsAppStats,
 } from './types';
 
@@ -14,7 +12,6 @@ export const useDashboardData = (startDate: string, endDate: string): DashboardD
   const [stats, setStats] = useState<GeneralStats | null>(null);
   const [performance, setPerformance] = useState<CoursePerformance[]>([]);
   const [whatsAppStats, setWhatsAppStats] = useState<WhatsAppStats | null>(null);
-  const [traffic, setTraffic] = useState<TrafficData | null>(null);
   const [funnelStats, setFunnelStats] = useState<FunnelStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -35,12 +32,11 @@ export const useDashboardData = (startDate: string, endDate: string): DashboardD
       endDate: `${endDate}T23:59:59.999Z`,
     };
 
-    const [statsResult, performanceResult, whatsAppResult, trafficResult, funnelResult] =
+    const [statsResult, performanceResult, whatsAppResult, funnelResult] =
       await Promise.allSettled([
         getDashboardData<GeneralStats>('/dashboard/stats', params),
         getDashboardData<CoursePerformance[]>('/dashboard/performance', params),
         getDashboardData<WhatsAppStats>('/dashboard/meta-whatsapp', params),
-        getTrafficData(params),
         getDashboardData<FunnelStats>('/funnel/stats', params),
       ]);
 
@@ -49,10 +45,9 @@ export const useDashboardData = (startDate: string, endDate: string): DashboardD
     setStats(statsResult.status === 'fulfilled' ? statsResult.value : null);
     setPerformance(performanceResult.status === 'fulfilled' ? performanceResult.value : []);
     setWhatsAppStats(whatsAppResult.status === 'fulfilled' ? whatsAppResult.value : null);
-    setTraffic(trafficResult.status === 'fulfilled' ? trafficResult.value : null);
     setFunnelStats(funnelResult.status === 'fulfilled' ? funnelResult.value : null);
     setHasLoadError(
-      [statsResult, performanceResult, whatsAppResult, trafficResult, funnelResult]
+      [statsResult, performanceResult, whatsAppResult, funnelResult]
         .some((result) => result.status === 'rejected')
     );
     setIsLoading(false);
@@ -74,7 +69,6 @@ export const useDashboardData = (startDate: string, endDate: string): DashboardD
     stats,
     performance,
     whatsAppStats,
-    traffic,
     funnelStats,
     isLoading,
     isRefreshing,

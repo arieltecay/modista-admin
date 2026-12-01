@@ -48,7 +48,6 @@ const DashboardPage = () => {
     stats,
     performance,
     whatsAppStats,
-    traffic,
     funnelStats,
     isLoading,
     isRefreshing,
@@ -99,7 +98,7 @@ const DashboardPage = () => {
             Rendimiento de ventas
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Pagos reales, campañas registradas y actividad de WhatsApp.
+            Pagos, inscripciones y actividad de WhatsApp.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
@@ -161,84 +160,32 @@ const DashboardPage = () => {
         ))}
       </section>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <section aria-labelledby="campaign-heading" className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm xl:col-span-2">
-          <div className="border-b border-slate-100 p-5 sm:p-6">
-            <h2 id="campaign-heading" className="text-lg font-bold text-slate-900">Campañas con UTM registradas</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Datos del sitio vinculados a una campaña UTM y a una inscripción con sesión registrada.
-            </p>
+      <section aria-labelledby="whatsapp-heading" className="rounded-2xl bg-slate-900 p-5 text-white shadow-sm sm:p-6">
+        <div className="flex items-center gap-3">
+          <span className="rounded-xl bg-white/10 p-2.5 text-indigo-300">
+            <ChatBubbleBottomCenterTextIcon aria-hidden="true" className="h-5 w-5" />
+          </span>
+          <div>
+            <h2 id="whatsapp-heading" className="text-lg font-bold">Mensajes de WhatsApp</h2>
+            <p className="text-xs text-slate-400">Estados guardados en el sistema</p>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-left">
-              <thead>
-                <tr className="bg-slate-50">
-                  <th scope="col" className="px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500">Campaña</th>
-                  <th scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">IDs registrados</th>
-                  <th scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Inscripciones vinculadas</th>
-                  <th scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Con pago</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(traffic?.topCampaigns ?? []).map((campaign) => {
-                  return (
-                    <tr key={campaign.campaign} className="hover:bg-slate-50/70">
-                      <th scope="row" className="max-w-[240px] truncate px-5 py-4 text-sm font-semibold text-slate-800">
-                        {campaign.campaign}
-                      </th>
-                      <td className="px-5 py-4 text-right text-sm text-slate-600">{campaign.visits.toLocaleString('es-AR')}</td>
-                      <td className="px-5 py-4 text-right text-sm text-slate-600">{campaign.leads.toLocaleString('es-AR')}</td>
-                      <td className="px-5 py-4 text-right text-sm font-bold text-emerald-700">{campaign.purchases.toLocaleString('es-AR')}</td>
-                    </tr>
-                  );
-                })}
-                {!isLoading && (traffic?.topCampaigns.length ?? 0) === 0 && (
-                  <tr>
-                    <td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-400">
-                      No hay campañas con UTM registradas en este período.
-                    </td>
-                  </tr>
-                )}
-                {isLoading && (
-                  <tr>
-                    <td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-400">Cargando campañas…</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <p className="border-t border-slate-100 px-5 py-4 text-xs leading-relaxed text-slate-500 sm:px-6">
-            No son métricas exclusivas de Meta Ads: el endpoint no distingue la fuente de la campaña ni excluye importaciones históricas de GA4. El rango filtra cuándo se registró el ID del navegador; las inscripciones vinculadas pueden haberse creado en otra fecha. “Con pago” incluye pagos parciales y completos. El tracking depende del consentimiento.
-          </p>
-        </section>
-
-        <section aria-labelledby="whatsapp-heading" className="rounded-2xl bg-slate-900 p-5 text-white shadow-sm sm:p-6">
-          <div className="flex items-center gap-3">
-            <span className="rounded-xl bg-white/10 p-2.5 text-indigo-300">
-              <ChatBubbleBottomCenterTextIcon aria-hidden="true" className="h-5 w-5" />
-            </span>
-            <div>
-              <h2 id="whatsapp-heading" className="text-lg font-bold">Mensajes de WhatsApp</h2>
-              <p className="text-xs text-slate-400">Estados guardados en el sistema</p>
+        </div>
+        <dl className="mt-7 space-y-4">
+          {[
+            ['Enviados', whatsAppStats?.sent],
+            ['Entregados', whatsAppStats?.delivered],
+            ['Leídos', whatsAppStats?.read],
+          ].map(([label, value]) => (
+            <div key={label} className="flex items-center justify-between border-b border-white/10 pb-3 last:border-0">
+              <dt className="text-sm text-slate-300">{label}</dt>
+              <dd className="text-lg font-bold">{isLoading ? '—' : Number(value ?? 0).toLocaleString('es-AR')}</dd>
             </div>
-          </div>
-          <dl className="mt-7 space-y-4">
-            {[
-              ['Enviados', whatsAppStats?.sent],
-              ['Entregados', whatsAppStats?.delivered],
-              ['Leídos', whatsAppStats?.read],
-            ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between border-b border-white/10 pb-3 last:border-0">
-                <dt className="text-sm text-slate-300">{label}</dt>
-                <dd className="text-lg font-bold">{isLoading ? '—' : Number(value ?? 0).toLocaleString('es-AR')}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-4 text-xs leading-relaxed text-slate-400">
-            Este endpoint no informa inversión publicitaria ni costo por mensaje.
-          </p>
-        </section>
-      </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-xs leading-relaxed text-slate-400">
+          Este endpoint no informa inversión publicitaria ni costo por mensaje.
+        </p>
+      </section>
 
       <section aria-labelledby="course-heading" className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
         <div className="border-b border-slate-100 p-5 sm:p-6">

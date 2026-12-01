@@ -26,22 +26,10 @@ export interface WhatsAppStats {
   read: number;
 }
 
-export interface CampaignEntry {
-  campaign: string;
-  visits: number;
-  leads: number;
-  purchases: number;
-}
-
-export interface TrafficData {
-  topCampaigns: CampaignEntry[];
-}
-
 export interface DashboardData {
   stats: GeneralStats | null;
   performance: CoursePerformance[];
   whatsAppStats: WhatsAppStats | null;
-  traffic: TrafficData | null;
   funnelStats: FunnelStats | null;
   isLoading: boolean;
   isRefreshing: boolean;

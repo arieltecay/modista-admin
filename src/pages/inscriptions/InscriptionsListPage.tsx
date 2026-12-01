@@ -16,6 +16,9 @@ import type { InscriptionsCount } from '@/services/types';
 import type { Inscription } from './components/types';
 import type { SortConfig } from './types';
 import ConfirmDeleteModal from '@/components/shared/ConfirmDeleteModal';
+import ManualInvoiceDialog from './components/ManualInvoiceDialog';
+import type { ManualInvoiceTarget } from './components/ManualInvoiceDialog/types';
+import { issueManualInvoice } from '@/services/invoices/invoiceService';
 import { StatCard, TotalIcon, PaidIcon, PendingIcon, SearchIcon } from '@/components/shared/AdminStatComponents';
 
 const InscriptionsAdminPage: React.FC = () => {
@@ -39,7 +42,8 @@ const InscriptionsAdminPage: React.FC = () => {
   const [inscriptionStats, setInscriptionStats] = useState<(InscriptionsCount & { searchTotal?: number }) | null>(null);
 
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, courseId: null as string | null, courseTitle: '' });
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [manualInvoiceTarget, setManualInvoiceTarget] = useState<ManualInvoiceTarget | null>(null);
+  const [manualInvoiceBusy, setManualInvoiceBusy] = useState(false);
 
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   
@@ -86,50 +90,86 @@ const InscriptionsAdminPage: React.FC = () => {
     setCurrentPage(1);
   }, [debouncedSearchTerm, paymentStatusFilter, debouncedCourseFilter]);
 
-  const handlePaymentStatusUpdate = async (inscriptionId: string, newStatus: 'paid' | 'pending') => {
+  const handlePaymentStatusUpdate = async (inscription: Inscription, newStatus: 'paid' | 'pending') => {
+    if (newStatus === 'paid') {
+      setManualInvoiceTarget({
+        id: inscription._id,
+        name: `${inscription.nombre} ${inscription.apellido}`,
+        courseTitle: inscription.courseTitle ?? 'Curso',
+        amount: Math.max(0.01, (inscription.coursePrice ?? 0) - (inscription.depositAmount ?? 0)),
+        mode: 'payment',
+      });
+      return;
+    }
     try {
       setLoading(true);
-      await updateInscriptionPaymentStatus(inscriptionId, newStatus);
+      await updateInscriptionPaymentStatus(inscription._id, newStatus);
 
-      const updatedInscriptions = inscriptions.map(inscription =>
-        inscription._id === inscriptionId
-          ? { ...inscription, paymentStatus: newStatus }
-          : inscription
-      );
-      setInscriptions(updatedInscriptions);
+      setInscriptions((current) => current.map((item) => item._id === inscription._id ? { ...item, paymentStatus: newStatus } : item));
 
       if (inscriptionStats) {
         setInscriptionStats(prevStats => {
           if (!prevStats) return prevStats;
           const newStats = { ...prevStats };
-          if (newStatus === 'paid') {
-            newStats.paid += 1;
-            newStats.pending -= 1;
-          } else {
-            newStats.paid -= 1;
-            newStats.pending += 1;
-          }
+          newStats.paid -= 1;
+          newStats.pending += 1;
           return newStats;
         });
       }
 
-      if (newStatus === 'paid') {
-        const inscription = updatedInscriptions.find(i => i._id === inscriptionId);
-        if (inscription) {
-          try {
-            await sendPaymentSuccessEmail(inscription as any);
-            toast.success('Correo de confirmación de pago enviado.');
-          } catch (emailError: any) {
-            toast.error(`Error al enviar el correo: ${emailError.message}`);
-          }
-        }
-      }
-
-      toast.success(`Estado actualizado a ${newStatus === 'paid' ? 'pagado' : 'pendiente'} correctamente`);
+      toast.success('Estado actualizado a pendiente');
     } catch (error: any) {
       toast.error('Error al actualizar el estado: ' + error.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleIssueInvoice = (inscription: Inscription) => {
+    setManualInvoiceTarget({
+      id: inscription._id,
+      name: `${inscription.nombre} ${inscription.apellido}`,
+      courseTitle: inscription.courseTitle ?? 'Curso',
+      amount: 0,
+      mode: 'invoice',
+    });
+  };
+
+  const handleManualInvoiceConfirm = async (amount: number) => {
+    const target = manualInvoiceTarget;
+    if (!target) return;
+    setManualInvoiceBusy(true);
+    try {
+      if (target.mode === 'payment') {
+        const response = await updateInscriptionPaymentStatus(target.id, 'paid', amount);
+        if (!response.transitioned) throw new Error('El pago ya había sido confirmado. Actualizá la lista.');
+        const invoice = response.invoice;
+        setInscriptions((current) => current.map((item) => item._id === target.id
+          ? { ...item, paymentStatus: 'paid', paymentSource: 'manual', depositAmount: (item.depositAmount ?? 0) + amount, invoiceStatus: invoice?.status as Inscription['invoiceStatus'] ?? null }
+          : item));
+        setInscriptionStats((current) => current ? { ...current, paid: current.paid + 1, pending: current.pending - 1 } : current);
+        toast.success('Pago confirmado');
+        if (invoice?.kind === 'disabled' || invoice?.kind === 'unavailable') toast.error('La factura no se emitió. Podés emitirla desde Factura cuando ARCA esté disponible.');
+        else if (invoice?.kind === 'invalid_total') toast.error('El importe registrado no permite emitir la factura. Revisalo en Inscripciones.');
+        else if (invoice?.status === 'pending') toast('Factura pendiente de ARCA; se reintentará automáticamente.');
+        else if (invoice?.status === 'failed') toast.error('ARCA rechazó la factura. Revisala en Facturas.');
+        else if (invoice?.status === 'authorized' && !invoice.emailed) toast.error('Factura emitida, pero el correo no se envió. Podés reenviarlo en Facturas.');
+        const paid = inscriptions.find((item) => item._id === target.id);
+        if (paid) {
+          try { await sendPaymentSuccessEmail(paid as unknown as Parameters<typeof sendPaymentSuccessEmail>[0]); }
+          catch { toast.error('No se pudo enviar el correo de confirmación de pago.'); }
+        }
+      } else {
+        const invoice = await issueManualInvoice(target.id, amount);
+        setInscriptions((current) => current.map((item) => item._id === target.id ? { ...item, invoiceStatus: invoice.status } : item));
+        if (invoice.status === 'authorized') toast.success(invoice.emailed ? 'Factura emitida y enviada' : 'Factura emitida; revisá el correo en Facturas');
+        else toast(invoice.status === 'pending' ? 'Factura pendiente de ARCA' : 'ARCA rechazó la factura; revisala en Facturas');
+      }
+      setManualInvoiceTarget(null);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'No se pudo completar la acción');
+    } finally {
+      setManualInvoiceBusy(false);
     }
   };
 
@@ -270,6 +310,7 @@ const InscriptionsAdminPage: React.FC = () => {
             inscriptions={inscriptions}
             loading={loading}
             handlePaymentStatusUpdate={handlePaymentStatusUpdate}
+            handleIssueInvoice={handleIssueInvoice}
             handleSendCourseEmail={handleSendCourseEmail}
             onDepositClick={() => {}}
           />
@@ -277,11 +318,13 @@ const InscriptionsAdminPage: React.FC = () => {
             inscriptions={inscriptions}
             loading={loading}
             handlePaymentStatusUpdate={handlePaymentStatusUpdate}
+            handleIssueInvoice={handleIssueInvoice}
             sortConfig={sortConfig}
             handleSort={handleSort}
             handleSendCourseEmail={handleSendCourseEmail}
             onDepositClick={() => {}}
           />
+          {manualInvoiceTarget && <ManualInvoiceDialog key={manualInvoiceTarget.id + manualInvoiceTarget.mode} target={manualInvoiceTarget} busy={manualInvoiceBusy} onClose={() => setManualInvoiceTarget(null)} onConfirm={handleManualInvoiceConfirm} />}
 
           <Pagination
             currentPage={currentPage}
@@ -301,7 +344,7 @@ const InscriptionsAdminPage: React.FC = () => {
         onConfirm={handleDeleteCourse}
         itemName={deleteModal.courseTitle}
         itemType="la inscripción"
-        isDeleting={isDeleting}
+        isDeleting={false}
       />
     </div>
   );

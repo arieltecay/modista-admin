@@ -19,6 +19,7 @@ export interface Inscription {
   depositDate?: string;
   paymentStatus: 'paid' | 'pending';
   paymentSource?: 'webhook' | 'manual' | 'link_static' | null;
+  invoiceStatus?: 'pending' | 'authorized' | 'failed' | null;
   sourceType?: 'app' | 'landing';
   marketingSource?: string;
   fechaInscripcion: string;
@@ -39,7 +40,8 @@ export interface SortableHeaderProps {
 export interface InscriptionsTableDesktopProps {
   inscriptions: Inscription[];
   loading: boolean;
-  handlePaymentStatusUpdate: (id: string, status: 'paid' | 'pending') => void;
+  handlePaymentStatusUpdate: (inscription: Inscription, status: 'paid' | 'pending') => void;
+  handleIssueInvoice: (inscription: Inscription) => void;
   sortConfig: SortConfig;
   handleSort: (key: string) => void;
   handleSendCourseEmail: (inscription: Inscription) => void;
@@ -51,7 +53,8 @@ export interface InscriptionsTableDesktopProps {
 export interface InscriptionsListMobileProps {
   inscriptions: Inscription[];
   loading: boolean;
-  handlePaymentStatusUpdate: (id: string, status: 'paid' | 'pending') => void;
+  handlePaymentStatusUpdate: (inscription: Inscription, status: 'paid' | 'pending') => void;
+  handleIssueInvoice: (inscription: Inscription) => void;
   handleSendCourseEmail: (inscription: Inscription) => void;
   showDepositFeature?: boolean;
   onDepositClick: (inscription: Inscription) => void;

@@ -4,6 +4,7 @@ type DashboardEndpoint =
   | '/dashboard/stats'
   | '/dashboard/performance'
   | '/dashboard/meta-whatsapp'
+  | '/dashboard/whatsapp-meta-analytics'
   | '/funnel/stats';
 
 interface DashboardDateRange {

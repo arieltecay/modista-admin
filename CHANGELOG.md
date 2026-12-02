@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Dashboard de ventas: tabla "Plantillas de WhatsApp" (enviados, entregados, leídos, % de lectura y costo según Meta); la tarjeta suma fallidos, desde cuándo se registra y el costo por categoría. (feat/dashboard-whatsapp-analytics)
 - Campañas aclara cuándo se puede seleccionar un destinatario, muestra el permiso en un diálogo visible y mejora lista, filtros y paginación. (Campañas WhatsApp)
 - Mensajes incorpora Campañas para filtrar pendientes, registrar permiso, estimar costo y seguir envíos. (Campañas WhatsApp)
 - Dashboard de ventas: sin la tabla "Campañas con UTM" (no pide `/analytics/traffic`); cursos y WhatsApp comparten fila y la tabla se apila en celular. (chore/dashboard-sin-tabla-utm)

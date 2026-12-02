@@ -57,7 +57,18 @@ const ANSWERS: Record<string, unknown> = {
     { _id: 'course-1', courseTitle: LONG_TITLE, totalInscribed: 1240, paidInscribed: 815 },
     { _id: 'course-2', courseTitle: 'Moldería básica', totalInscribed: 12, paidInscribed: 0 },
   ],
-  '/api/dashboard/meta-whatsapp': { sent: 123456, delivered: 120034, read: 98765 },
+  '/api/dashboard/meta-whatsapp': { sent: 123456, delivered: 120034, read: 98765, failed: 1234, trackedSince: '2026-12-02T15:00:00.000Z' },
+  '/api/dashboard/whatsapp-meta-analytics': {
+    pricing: {
+      available: true, since: '2026-11-01T00:00:00.000Z', currency: 'ARS', volume: 225, cost: 1959.35,
+      byCategory: [{ category: 'UTILITY', volume: 52, cost: 1959.35 }, { category: LONG_VALUE, volume: 173, cost: 0 }],
+      byType: [],
+    },
+    templates: {
+      available: true, since: '2026-11-01T00:00:00.000Z', truncated: true,
+      items: [{ templateId: 't1', name: LONG_VALUE, sent: 123456, delivered: 120034, read: 98765, clicked: 0, cost: 9876543.21 }],
+    },
+  },
   '/api/funnel/stats': { funnel: [{ step: 'course_detail_view', uniqueSessions: 5400 }, { step: LONG_VALUE, uniqueSessions: 12 }] },
 };
 
@@ -69,6 +80,7 @@ const PARAMS: Record<string, string[]> = {
   '/api/dashboard/stats': DASHBOARD_RANGE,
   '/api/dashboard/performance': DASHBOARD_RANGE,
   '/api/dashboard/meta-whatsapp': DASHBOARD_RANGE,
+  '/api/dashboard/whatsapp-meta-analytics': DASHBOARD_RANGE,
   '/api/funnel/stats': DASHBOARD_RANGE,
   '/api/coupons': ['page', 'limit'],
   '/api/invoices': ['page', 'limit'],

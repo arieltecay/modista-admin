@@ -3,11 +3,16 @@ import {
   ArrowPathIcon,
   ArrowTrendingUpIcon,
   CalendarIcon,
-  ChatBubbleBottomCenterTextIcon,
   CurrencyDollarIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
+import { CoursesTable } from './components/CoursesTable';
+import { MetaCost } from './components/MetaCost';
+import { WhatsAppCard } from './components/WhatsAppCard';
+import { WhatsAppTemplates } from './components/WhatsAppTemplates';
+import { useWhatsAppAnalytics } from './hooks/useWhatsAppAnalytics';
 import { useDashboardData } from './useDashboardData';
+import { formatCurrency } from './utils/format';
 
 const getLocalDate = (date: Date): string => {
   const year = date.getFullYear();
@@ -15,13 +20,6 @@ const getLocalDate = (date: Date): string => {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 };
-
-const formatCurrency = (amount: number): string =>
-  new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0,
-  }).format(amount || 0);
 
 const FUNNEL_STEP_LABELS: Record<string, string> = {
   course_detail_view: 'Vio el curso',
@@ -52,8 +50,19 @@ const DashboardPage = () => {
     isLoading,
     isRefreshing,
     hasLoadError,
-    refresh,
+    refresh: refreshSales,
   } = useDashboardData(startDate, endDate);
+  const {
+    analytics,
+    isLoading: isAnalyticsLoading,
+    hasError: hasAnalyticsError,
+    refresh: refreshAnalytics,
+  } = useWhatsAppAnalytics(startDate, endDate);
+  const refresh = () => {
+    refreshSales();
+    refreshAnalytics();
+  };
+  const pricing = analytics?.pricing;
 
   const paidRate = stats && stats.totalInscriptions > 0
     ? (stats.paidInscriptions / stats.totalInscriptions) * 100
@@ -161,74 +170,20 @@ const DashboardPage = () => {
       </section>
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-        <section aria-labelledby="course-heading" className="min-w-0 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm xl:col-span-2">
-          <div className="border-b border-slate-100 p-5 sm:p-6">
-            <h2 id="course-heading" className="text-lg font-bold text-slate-900">Inscripciones por curso</h2>
-            <p className="mt-1 text-sm text-slate-500">Inscripciones creadas y pagos completos en el período seleccionado.</p>
-          </div>
-          <div className="relative overflow-x-auto">
-            <table role="table" className="stacked-table w-full text-left md:min-w-[560px]">
-              <thead role="rowgroup">
-                <tr role="row" className="bg-slate-50">
-                  <th role="columnheader" scope="col" className="px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500">Curso</th>
-                  <th role="columnheader" scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Inscripciones</th>
-                  <th role="columnheader" scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Pagos completos</th>
-                  <th role="columnheader" scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Tasa de pago</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup" className="divide-y divide-slate-100">
-                {performance.map((course) => {
-                  const coursePaidRate = course.totalInscribed > 0
-                    ? (course.paidInscribed / course.totalInscribed) * 100
-                    : 0;
-
-                  return (
-                    <tr role="row" key={course._id}>
-                      <td role="cell" data-label="Curso" className="px-5 py-4 text-sm font-semibold text-slate-800 [overflow-wrap:anywhere]">{course.courseTitle}</td>
-                      <td role="cell" data-label="Inscripciones" className="px-5 py-4 text-right text-sm text-slate-600">{course.totalInscribed.toLocaleString('es-AR')}</td>
-                      <td role="cell" data-label="Pagos completos" className="px-5 py-4 text-right text-sm text-emerald-700">{course.paidInscribed.toLocaleString('es-AR')}</td>
-                      <td role="cell" data-label="Tasa de pago" className="px-5 py-4 text-right text-sm text-slate-600">{coursePaidRate.toFixed(1)}%</td>
-                    </tr>
-                  );
-                })}
-                {!isLoading && performance.length === 0 && (
-                  <tr role="row"><td role="cell" colSpan={4} className="px-5 py-10 text-center text-sm text-slate-400">No hay inscripciones para este período.</td></tr>
-                )}
-                {isLoading && (
-                  <tr role="row"><td role="cell" colSpan={4} className="px-5 py-10 text-center text-sm text-slate-400">Cargando cursos…</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section aria-labelledby="whatsapp-heading" className="rounded-2xl bg-slate-900 p-5 text-white shadow-sm sm:p-6">
-          <div className="flex items-center gap-3">
-            <span className="rounded-xl bg-white/10 p-2.5 text-indigo-300">
-              <ChatBubbleBottomCenterTextIcon aria-hidden="true" className="h-5 w-5" />
-            </span>
-            <div>
-              <h2 id="whatsapp-heading" className="text-lg font-bold">Mensajes de WhatsApp</h2>
-              <p className="text-xs text-slate-400">Estados guardados en el sistema</p>
-            </div>
-          </div>
-          <dl className="mt-6 space-y-3">
-            {[
-              ['Enviados', whatsAppStats?.sent],
-              ['Entregados', whatsAppStats?.delivered],
-              ['Leídos', whatsAppStats?.read],
-            ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between border-b border-white/10 pb-3 last:border-0">
-                <dt className="text-sm text-slate-300">{label}</dt>
-                <dd className="text-lg font-bold">{isLoading ? '—' : Number(value ?? 0).toLocaleString('es-AR')}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-4 text-xs leading-relaxed text-slate-400">
-            Este endpoint no informa inversión publicitaria ni costo por mensaje.
-          </p>
-        </section>
+        <CoursesTable courses={performance} isLoading={isLoading} />
+        <WhatsAppCard
+          tracking={whatsAppStats}
+          isLoading={isLoading}
+          cost={<MetaCost pricing={pricing ?? null} isLoading={isAnalyticsLoading} hasError={hasAnalyticsError} />}
+        />
       </div>
+
+      <WhatsAppTemplates
+        templates={analytics?.templates ?? null}
+        currency={pricing?.available ? pricing.currency : null}
+        isLoading={isAnalyticsLoading}
+        hasError={hasAnalyticsError}
+      />
 
       <section aria-labelledby="journey-heading" className="rounded-2xl border border-slate-100 bg-white shadow-sm">
         <div className="border-b border-slate-100 p-5 sm:p-6">

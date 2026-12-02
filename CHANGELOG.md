@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Campañas aclara cuándo se puede seleccionar un destinatario, muestra el permiso en un diálogo visible y mejora lista, filtros y paginación. (Campañas WhatsApp)
 - Mensajes incorpora Campañas para filtrar pendientes, registrar permiso, estimar costo y seguir envíos. (Campañas WhatsApp)
 - Inscripciones permite confirmar el importe transferido y emitir Factura C para pagos nuevos y anteriores. (Facturación manual)
 - Cuponera: permite ampliar el límite de usos y ajustar la vigencia de un cupón existente; las fechas cierran según la hora argentina.

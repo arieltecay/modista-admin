@@ -22,6 +22,9 @@ test('prepares a recovery campaign without calling real services', async ({ page
   const checkbox = page.getByRole('checkbox');
   await expect(checkbox).toBeDisabled();
   await page.getByRole('button', { name: 'Registrar permiso' }).click();
+  await expect(page.getByRole('dialog', { name: 'Registrar permiso de WhatsApp' })).toHaveAttribute('data-open');
+  await expect(page.getByRole('heading', { name: 'Registrar permiso de WhatsApp' })).toBeVisible();
+  await expect(page.getByText('No solicita permiso al cliente')).toBeVisible();
   await page.getByPlaceholder('Fecha, canal y referencia verificable').fill('Formulario firmado #123');
   await page.getByRole('button', { name: 'Guardar permiso' }).click();
   await expect(checkbox).toBeEnabled();
@@ -35,4 +38,33 @@ test('prepares a recovery campaign without calling real services', async ({ page
   expect(api.unexpected).toEqual([]);
   expect(api.blocked).toEqual([]);
   expect(api.calls.filter(call => call.call === 'POST /api/recovery-campaigns').at(0)?.body).toMatchObject({ inscriptionIds: [id], templateName: 'recordatorio_inscripcion_v1' });
+});
+
+test('explains disabled selection and changes pages, filters and refreshes', async ({ page }) => {
+  let refreshed = false;
+  const api = await mockApi(page, (method, path, params) => {
+    if (method === 'GET' && path === '/api/recovery-campaigns/candidates' && params.join(',') === 'course,page') {
+      const url = api.calls.at(-1)?.call ?? '';
+      if (url.includes('course=Camisa')) return { rows: [{ ...candidate, contactPermission: false }], total: 1, page: 1 };
+      if (url.includes('page=2')) return { rows: [{ ...candidate, _id: '507f1f77bcf86cd799439012', nombre: 'Segunda', contactPermission: false }], total: 21, page: 2 };
+      return { rows: [{ ...candidate, nombre: refreshed ? 'Actualizada' : 'Ana', contactPermission: false }], total: 21, page: 1 };
+    }
+    if (method === 'GET' && path === '/api/recovery-campaigns') return [];
+    if (method === 'GET' && path === '/api/notifications/whatsapp/templates') return [];
+    return undefined;
+  });
+  await page.goto('/admin/chat');
+  await page.getByRole('tab', { name: 'Campañas' }).click();
+  await expect(page.getByText('Primero registrá un permiso verificable')).toBeVisible();
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(page.getByText('Segunda')).toBeVisible();
+  await page.getByRole('button', { name: 'Anterior' }).click();
+  refreshed = true;
+  await page.getByRole('button', { name: 'Actualizar' }).click();
+  await expect(page.getByText('Actualizada')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Filtrar por curso' }).fill('Camisa');
+  await page.getByRole('button', { name: 'Filtrar' }).click();
+  await expect(page.getByText('Página 1 de 1')).toBeVisible();
+  expect(api.unexpected).toEqual([]);
+  expect(api.blocked).toEqual([]);
 });

@@ -48,7 +48,6 @@ const DashboardPage = () => {
     stats,
     performance,
     whatsAppStats,
-    traffic,
     funnelStats,
     isLoading,
     isRefreshing,
@@ -99,7 +98,7 @@ const DashboardPage = () => {
             Rendimiento de ventas
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Pagos reales, campañas registradas y actividad de WhatsApp.
+            Pagos, inscripciones y actividad de WhatsApp.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
@@ -161,55 +160,46 @@ const DashboardPage = () => {
         ))}
       </section>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <section aria-labelledby="campaign-heading" className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm xl:col-span-2">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+        <section aria-labelledby="course-heading" className="min-w-0 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm xl:col-span-2">
           <div className="border-b border-slate-100 p-5 sm:p-6">
-            <h2 id="campaign-heading" className="text-lg font-bold text-slate-900">Campañas con UTM registradas</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Datos del sitio vinculados a una campaña UTM y a una inscripción con sesión registrada.
-            </p>
+            <h2 id="course-heading" className="text-lg font-bold text-slate-900">Inscripciones por curso</h2>
+            <p className="mt-1 text-sm text-slate-500">Inscripciones creadas y pagos completos en el período seleccionado.</p>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-left">
-              <thead>
-                <tr className="bg-slate-50">
-                  <th scope="col" className="px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500">Campaña</th>
-                  <th scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">IDs registrados</th>
-                  <th scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Inscripciones vinculadas</th>
-                  <th scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Con pago</th>
+          <div className="relative overflow-x-auto">
+            <table role="table" className="stacked-table w-full text-left md:min-w-[560px]">
+              <thead role="rowgroup">
+                <tr role="row" className="bg-slate-50">
+                  <th role="columnheader" scope="col" className="px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500">Curso</th>
+                  <th role="columnheader" scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Inscripciones</th>
+                  <th role="columnheader" scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Pagos completos</th>
+                  <th role="columnheader" scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Tasa de pago</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(traffic?.topCampaigns ?? []).map((campaign) => {
+              <tbody role="rowgroup" className="divide-y divide-slate-100">
+                {performance.map((course) => {
+                  const coursePaidRate = course.totalInscribed > 0
+                    ? (course.paidInscribed / course.totalInscribed) * 100
+                    : 0;
+
                   return (
-                    <tr key={campaign.campaign} className="hover:bg-slate-50/70">
-                      <th scope="row" className="max-w-[240px] truncate px-5 py-4 text-sm font-semibold text-slate-800">
-                        {campaign.campaign}
-                      </th>
-                      <td className="px-5 py-4 text-right text-sm text-slate-600">{campaign.visits.toLocaleString('es-AR')}</td>
-                      <td className="px-5 py-4 text-right text-sm text-slate-600">{campaign.leads.toLocaleString('es-AR')}</td>
-                      <td className="px-5 py-4 text-right text-sm font-bold text-emerald-700">{campaign.purchases.toLocaleString('es-AR')}</td>
+                    <tr role="row" key={course._id}>
+                      <td role="cell" data-label="Curso" className="px-5 py-4 text-sm font-semibold text-slate-800 [overflow-wrap:anywhere]">{course.courseTitle}</td>
+                      <td role="cell" data-label="Inscripciones" className="px-5 py-4 text-right text-sm text-slate-600">{course.totalInscribed.toLocaleString('es-AR')}</td>
+                      <td role="cell" data-label="Pagos completos" className="px-5 py-4 text-right text-sm text-emerald-700">{course.paidInscribed.toLocaleString('es-AR')}</td>
+                      <td role="cell" data-label="Tasa de pago" className="px-5 py-4 text-right text-sm text-slate-600">{coursePaidRate.toFixed(1)}%</td>
                     </tr>
                   );
                 })}
-                {!isLoading && (traffic?.topCampaigns.length ?? 0) === 0 && (
-                  <tr>
-                    <td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-400">
-                      No hay campañas con UTM registradas en este período.
-                    </td>
-                  </tr>
+                {!isLoading && performance.length === 0 && (
+                  <tr role="row"><td role="cell" colSpan={4} className="px-5 py-10 text-center text-sm text-slate-400">No hay inscripciones para este período.</td></tr>
                 )}
                 {isLoading && (
-                  <tr>
-                    <td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-400">Cargando campañas…</td>
-                  </tr>
+                  <tr role="row"><td role="cell" colSpan={4} className="px-5 py-10 text-center text-sm text-slate-400">Cargando cursos…</td></tr>
                 )}
               </tbody>
             </table>
           </div>
-          <p className="border-t border-slate-100 px-5 py-4 text-xs leading-relaxed text-slate-500 sm:px-6">
-            No son métricas exclusivas de Meta Ads: el endpoint no distingue la fuente de la campaña ni excluye importaciones históricas de GA4. El rango filtra cuándo se registró el ID del navegador; las inscripciones vinculadas pueden haberse creado en otra fecha. “Con pago” incluye pagos parciales y completos. El tracking depende del consentimiento.
-          </p>
         </section>
 
         <section aria-labelledby="whatsapp-heading" className="rounded-2xl bg-slate-900 p-5 text-white shadow-sm sm:p-6">
@@ -222,7 +212,7 @@ const DashboardPage = () => {
               <p className="text-xs text-slate-400">Estados guardados en el sistema</p>
             </div>
           </div>
-          <dl className="mt-7 space-y-4">
+          <dl className="mt-6 space-y-3">
             {[
               ['Enviados', whatsAppStats?.sent],
               ['Entregados', whatsAppStats?.delivered],
@@ -240,47 +230,6 @@ const DashboardPage = () => {
         </section>
       </div>
 
-      <section aria-labelledby="course-heading" className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-        <div className="border-b border-slate-100 p-5 sm:p-6">
-          <h2 id="course-heading" className="text-lg font-bold text-slate-900">Inscripciones por curso</h2>
-          <p className="mt-1 text-sm text-slate-500">Inscripciones creadas y pagos completos en el período seleccionado.</p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left">
-            <thead>
-              <tr className="bg-slate-50">
-                <th scope="col" className="px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500">Curso</th>
-                <th scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Inscripciones</th>
-                <th scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Pagos completos</th>
-                <th scope="col" className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wide text-slate-500">Tasa de pago</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {performance.map((course) => {
-                const coursePaidRate = course.totalInscribed > 0
-                  ? (course.paidInscribed / course.totalInscribed) * 100
-                  : 0;
-
-                return (
-                  <tr key={course._id}>
-                    <th scope="row" className="px-5 py-4 text-sm font-semibold text-slate-800">{course.courseTitle}</th>
-                    <td className="px-5 py-4 text-right text-sm text-slate-600">{course.totalInscribed.toLocaleString('es-AR')}</td>
-                    <td className="px-5 py-4 text-right text-sm text-emerald-700">{course.paidInscribed.toLocaleString('es-AR')}</td>
-                    <td className="px-5 py-4 text-right text-sm text-slate-600">{coursePaidRate.toFixed(1)}%</td>
-                  </tr>
-                );
-              })}
-              {!isLoading && performance.length === 0 && (
-                <tr><td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-400">No hay inscripciones para este período.</td></tr>
-              )}
-              {isLoading && (
-                <tr><td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-400">Cargando cursos…</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
       <section aria-labelledby="journey-heading" className="rounded-2xl border border-slate-100 bg-white shadow-sm">
         <div className="border-b border-slate-100 p-5 sm:p-6">
           <h2 id="journey-heading" className="text-lg font-bold text-slate-900">Actividad observada en el sitio</h2>
@@ -294,7 +243,7 @@ const DashboardPage = () => {
           <ul className="grid grid-cols-1 gap-px bg-slate-100 sm:grid-cols-2 lg:grid-cols-3">
             {funnelStats?.funnel.map((step) => (
               <li key={step.step} className="flex items-center justify-between gap-3 bg-white p-4 sm:p-5">
-                <span className="text-sm font-medium text-slate-700">{FUNNEL_STEP_LABELS[step.step] ?? step.step}</span>
+                <span className="min-w-0 text-sm font-medium text-slate-700 [overflow-wrap:anywhere]">{FUNNEL_STEP_LABELS[step.step] ?? step.step}</span>
                 <span className="shrink-0 text-lg font-bold text-slate-900">{step.uniqueSessions.toLocaleString('es-AR')}</span>
               </li>
             ))}

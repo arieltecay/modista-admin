@@ -3,6 +3,7 @@
 ## [Unreleased]
 - Campañas aclara cuándo se puede seleccionar un destinatario, muestra el permiso en un diálogo visible y mejora lista, filtros y paginación. (Campañas WhatsApp)
 - Mensajes incorpora Campañas para filtrar pendientes, registrar permiso, estimar costo y seguir envíos. (Campañas WhatsApp)
+- Dashboard de ventas: sin la tabla "Campañas con UTM" (no pide `/analytics/traffic`); cursos y WhatsApp comparten fila y la tabla se apila en celular. (chore/dashboard-sin-tabla-utm)
 - Inscripciones permite confirmar el importe transferido y emitir Factura C para pagos nuevos y anteriores. (Facturación manual)
 - Cuponera: permite ampliar el límite de usos y ajustar la vigencia de un cupón existente; las fechas cierran según la hora argentina.
 - Bandeja: en chats de WhatsApp, "Tomar control" / "Devolver a Mila" y aviso de cuándo vuelve el bot; responder a mano toma el chat solo. La conversación abierta se actualiza cada 10 s.

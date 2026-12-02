@@ -20,7 +20,7 @@ test.afterEach(() => {
 });
 
 test('tables are still tables', async ({ page }) => {
-  for (const path of ['/admin/acquisition', '/admin/coupons', '/admin/coupons/c1', '/admin/invoices']) {
+  for (const path of ['/admin/acquisition', '/admin/coupons', '/admin/coupons/c1', '/admin/invoices', '/admin/dashboard']) {
     await page.goto(path);
     for (const width of [768, 1280]) {
       await page.setViewportSize({ width, height: 800 });
@@ -59,7 +59,7 @@ test('metric help opens by hover and by focus, inside its card, and stays closed
 });
 
 test('on a tablet only the table box scrolls, never the page', async ({ page }) => {
-  for (const path of ['/admin/acquisition', '/admin/coupons', '/admin/coupons/c1', '/admin/invoices']) {
+  for (const path of ['/admin/acquisition', '/admin/coupons', '/admin/coupons/c1', '/admin/invoices', '/admin/dashboard']) {
     await page.goto(path);
     await expect(page.locator('.stacked-table').last()).toBeVisible();
     for (const width of [768, 1024]) {
@@ -99,4 +99,23 @@ test('on a tablet the invoice texts keep a readable width; the table box scrolls
     const width = await page.locator(`td[data-label="${label}"]`).first().evaluate((cell) => cell.getBoundingClientRect().width);
     expect.soft(width, label).toBeGreaterThanOrEqual(128);
   }
+});
+
+test('the sales dashboard puts courses and WhatsApp on one row from 1280 px and stacks them below', async ({ page }) => {
+  await page.goto('/admin/dashboard');
+  const courses = page.getByRole('region', { name: 'Inscripciones por curso' });
+  const whatsApp = page.getByRole('region', { name: 'Mensajes de WhatsApp' });
+  await expect(whatsApp.getByText('123.456')).toBeVisible();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const [wide, narrow] = [await courses.boundingBox(), await whatsApp.boundingBox()];
+  expect(Math.abs((wide?.y ?? 0) - (narrow?.y ?? 0))).toBeLessThan(2);
+  expect((wide?.x ?? 0) + (wide?.width ?? 0)).toBeLessThan(narrow?.x ?? 0);
+  expect(wide?.width ?? 0).toBeGreaterThan((narrow?.width ?? 0) * 1.8);
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/dashboard-1440.png`, fullPage: true, animations: 'disabled' });
+
+  await page.setViewportSize({ width: 768, height: 900 });
+  const [top, below] = [await courses.boundingBox(), await whatsApp.boundingBox()];
+  expect((top?.y ?? 0) + (top?.height ?? 0)).toBeLessThanOrEqual(below?.y ?? 0);
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/dashboard-768.png`, fullPage: true, animations: 'disabled' });
 });

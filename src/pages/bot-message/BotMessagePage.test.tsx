@@ -40,6 +40,7 @@ vi.mock('./tabs/TrainingTab', () => ({
 }));
 vi.mock('./tabs/TemplatesTab', () => ({ default: () => <p>templates-tab</p> }));
 vi.mock('./tabs/EnrollmentTab', () => ({ default: () => <p>enrollment-tab</p> }));
+vi.mock('./tabs/CampaignsTab', () => ({ default: () => <p>campaigns-tab</p> }));
 
 import BotMessagePage from './BotMessagePage';
 
@@ -110,6 +111,7 @@ describe('BotMessagePage', () => {
         'Respuestas automáticas',
         'Plantillas de WhatsApp',
         'Inscripciones',
+        'Campañas',
       ]);
       expect(tab('Bandeja')).toHaveAttribute('aria-selected', 'true');
     });
@@ -120,6 +122,8 @@ describe('BotMessagePage', () => {
 
       await user.click(tab('Respuestas automáticas'));
       expect(screen.getByText('training-tab')).toBeInTheDocument();
+      await user.click(tab('Campañas'));
+      expect(screen.getByText('campaigns-tab')).toBeInTheDocument();
       await user.click(tab('Plantillas de WhatsApp'));
       expect(screen.getByText('templates-tab')).toBeInTheDocument();
       await user.click(tab('Inscripciones'));

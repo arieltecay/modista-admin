@@ -133,7 +133,7 @@ test('turns a rule into a fixed Instagram reply with enrollment lookup, apart fr
 });
 
 test('shows every tab on screen without horizontal scroll', async ({ page }) => {
-  for (const name of ['Bandeja', 'Respuestas automáticas', 'Plantillas de WhatsApp', 'Inscripciones']) {
+  for (const name of ['Bandeja', 'Respuestas automáticas', 'Plantillas de WhatsApp', 'Inscripciones', 'Campañas']) {
     await expect(page.getByRole('tab', { name })).toBeInViewport();
   }
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);

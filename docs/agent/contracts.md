@@ -1,5 +1,7 @@
 # Contratos
 
+- Campañas consume `/api/recovery-campaigns` y usa `recordatorio_inscripcion_v1` aprobada; la estimación histórica puede no estar disponible. Evidencia: `src/pages/bot-message/campaigns/service.ts`.
+
 - Las reglas de Mensajes envían `whatsappFixedReplyEnabled`, `whatsappKeywords` y `whatsappFixedResponse`; el texto fijo usa el límite de 900 caracteres/1000 bytes del formulario y la consulta de inscripciones sigue separada. Evidencia: `src/pages/bot-message/components/InstructionModal.tsx`.
 
 - Consume `GET /api/admin/acquisition/{overview,channels,funnel,quality,live,journeys,journeys/:visitId}` (solo admin). Los tipos del contrato están en `src/pages/acquisition/services/types.ts` y se mantienen a mano: si la API cambia, actualizar ahí y en `testing/fixtures.ts`.

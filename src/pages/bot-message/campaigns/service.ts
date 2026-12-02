@@ -1,0 +1,10 @@
+import { apiClient } from '../../../services/config/apiClient';
+import type { CandidatePage, Campaign, CostEstimate } from './types';
+const base = '/recovery-campaigns';
+export const getCandidates = (course: string, page: number): Promise<CandidatePage> => apiClient.get(`${base}/candidates`, { params: { course, page } }) as unknown as Promise<CandidatePage>;
+export const getCampaigns = (): Promise<Campaign[]> => apiClient.get(base) as unknown as Promise<Campaign[]>;
+export const getEstimate = (count: number, templateName: string, languageCode: string): Promise<CostEstimate> => apiClient.get(`${base}/estimate`, { params: { count, templateName, languageCode } }) as unknown as Promise<CostEstimate>;
+export const recordConsent = (id: string, evidence: string): Promise<void> => apiClient.post(`${base}/inscriptions/${id}/consent`, { evidence }) as unknown as Promise<void>;
+export const revokeConsent = (id: string): Promise<void> => apiClient.delete(`${base}/inscriptions/${id}/consent`) as unknown as Promise<void>;
+export const createCampaign = (inscriptionIds: string[], templateName: string, languageCode: string): Promise<Campaign> => apiClient.post(base, { inscriptionIds, templateName, languageCode }) as unknown as Promise<Campaign>;
+export const setPaused = (id: string, paused: boolean): Promise<Campaign> => apiClient.post(`${base}/${id}/${paused ? 'pause' : 'resume'}`) as unknown as Promise<Campaign>;

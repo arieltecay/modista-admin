@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getDashboardData } from '../../services/dashboard/dashboardService';
+import { toRangeParams } from './utils/range';
 import type {
   CoursePerformance,
   DashboardData,
@@ -26,11 +27,7 @@ export const useDashboardData = (startDate: string, endDate: string): DashboardD
     else setIsLoading(true);
 
     setHasLoadError(false);
-    const params = {
-      startDate,
-      // The funnel endpoint treats endDate as an instant; include the full selected day.
-      endDate: `${endDate}T23:59:59.999Z`,
-    };
+    const params = toRangeParams(startDate, endDate);
 
     const [statsResult, performanceResult, whatsAppResult, funnelResult] =
       await Promise.allSettled([

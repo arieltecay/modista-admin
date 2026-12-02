@@ -1,5 +1,7 @@
 # Contratos
 
+- Campañas consume `/api/recovery-campaigns` y usa `recordatorio_inscripcion_v1` aprobada; la estimación histórica puede no estar disponible. Evidencia: `src/pages/bot-message/campaigns/service.ts`.
+
 - Las reglas de Mensajes envían `whatsappFixedReplyEnabled`, `whatsappKeywords` y `whatsappFixedResponse`; el texto fijo usa el límite de 900 caracteres/1000 bytes del formulario y la consulta de inscripciones sigue separada. Evidencia: `src/pages/bot-message/components/InstructionModal.tsx`.
 
 - Dashboard de ventas: `GET /api/dashboard/{stats,performance,meta-whatsapp}` y `/api/funnel/stats` con `startDate`/`endDate`. Ya no pide `/api/analytics/traffic` (sigue en la API, sin consumidores). Evidencia: `DashboardPage.test.tsx`, `src/services/dashboard/dashboardService.ts`.

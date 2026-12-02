@@ -1,5 +1,6 @@
 # Arquitectura
 
+- `src/pages/bot-message/tabs/CampaignsTab.tsx`: selección paginada, permiso, costo estimado y progreso de recuperación; reutiliza plantillas y reglas globales de Mila. Evidencia: `campaigns/service.ts`.
 - `src/pages/dashboard/`: "Rendimiento de ventas" (`/admin/dashboard`, inicio). `DashboardPage` dibuja; `useDashboardData` pide 4 reportes en paralelo (`Promise.allSettled`): uno que falla no oculta los demás y prende el aviso. Desde `xl`, "Inscripciones por curso" (2/3) y WhatsApp (1/3) comparten fila; la tabla se apila en celular (`stacked-table`).
 - `src/pages/acquisition/`: tablero "Adquisición y conversión" (`/admin/acquisition`, carga diferida). `AcquisitionPage` orquesta; `components/<Nombre>/{index.tsx,types.ts}` son presentacionales y reciben datos por props con tipos propios; `hooks/` (`useReport`, `useAcquisitionReports`, `useLiveAcquisition`), `services/` (cliente HTTP + tipos del contrato) y `utils/` (filtros ↔ URL, formato, etiquetas, ayuda de métricas).
 - Los filtros viven en la query string (`utils/filters.ts`): una vista se comparte copiando la URL; lo inválido cae al valor por defecto.

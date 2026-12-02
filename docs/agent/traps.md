@@ -1,6 +1,8 @@
 # Traps
 
-- `npm run lint` ahora corre (antes fallaba por falta de `eslint.config.js`). Las reglas heredadas (`no-unused-vars`, `no-useless-escape`, `no-empty`) están como `warn` por deuda previa (116 avisos al 2026-12-01); el código nuevo debe quedar en 0. Evidencia: `eslint.config.js`.
+- En Campañas, las casillas requieren consentimiento registrado y vigente; "Registrar permiso" documenta una autorización ya obtenida, no la solicita. La paginación es de 20 filas y se prueba con API simulada. Evidencia: `src/pages/bot-message/tabs/CampaignsTab.tsx`, `e2e/campaign.spec.ts`.
+
+- `npm run lint` ahora corre (antes fallaba por falta de `eslint.config.js`). Las reglas heredadas (`no-unused-vars`, `no-useless-escape`, `no-empty`) están como `warn` por deuda previa (116 avisos al 2026-12-02); el código nuevo debe quedar en 0. Evidencia: `eslint.config.js`.
 - Los tests corren con Vitest + jsdom (`npm test`); el setup está en `src/test/setup.ts`. `vite.config.ts` importa `defineConfig` de `vitest/config`.
 - Rangos y zona horaria: el panel manda días locales (`from`/`to`) y la zona; el servidor los convierte a `[from, to)` UTC. No armar límites UTC en el cliente. Evidencia: `src/pages/acquisition/utils/filters.ts`.
 - Cada reporte carga y falla por separado (`useReport`): error ≠ vacío ≠ cargando ≠ datos viejos. Un refresh fallido conserva los datos marcados como obsoletos; nuevos filtros los descartan. Las respuestas de pedidos reemplazados se ignoran.

@@ -5,22 +5,25 @@ import ConversationsTab from './tabs/ConversationsTab';
 import TrainingTab from './tabs/TrainingTab';
 import TemplatesTab from './tabs/TemplatesTab';
 import EnrollmentTab from './tabs/EnrollmentTab';
+import CampaignsTab from './tabs/CampaignsTab';
 import { SectionTabs } from './components/SectionTabs';
 import { SectionErrorBoundary } from './components/SectionErrorBoundary';
 
-type TabId = 'inbox' | 'rules' | 'templates' | 'enrollment';
+type TabId = 'inbox' | 'rules' | 'templates' | 'enrollment' | 'campaigns';
 
 const TABS: { id: TabId; label: string; icon: ReactElement }[] = [
   { id: 'inbox', label: 'Bandeja', icon: <FaComments /> },
   { id: 'rules', label: 'Respuestas automáticas', icon: <FaRobot /> },
   { id: 'templates', label: 'Plantillas de WhatsApp', icon: <FaWhatsapp /> },
   { id: 'enrollment', label: 'Inscripciones', icon: <FaUserCheck /> },
+  { id: 'campaigns', label: 'Campañas', icon: <FaWhatsapp /> },
 ];
 
 const OTHER_TABS: Record<Exclude<TabId, 'inbox'>, () => ReactElement> = {
   rules: () => <TrainingTab />,
   templates: () => <TemplatesTab />,
   enrollment: () => <EnrollmentTab />,
+  campaigns: () => <CampaignsTab />,
 };
 
 /** "Mensajes": inbox and automatic replies of WhatsApp and Instagram. Same routes and API as before. */

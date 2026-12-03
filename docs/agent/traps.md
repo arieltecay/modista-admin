@@ -1,6 +1,6 @@
 # Traps
 
-- En Campañas, las casillas requieren consentimiento registrado y vigente; "Registrar permiso" documenta una autorización ya obtenida, no la solicita. La paginación es de 20 filas y se prueba con API simulada. Evidencia: `src/pages/bot-message/tabs/CampaignsTab.tsx`, `e2e/campaign.spec.ts`.
+- En Campañas, las casillas requieren consentimiento registrado y vigente; "Registrar permiso" documenta una autorización ya obtenida, no la solicita. La paginación es de 20 filas y se prueba con API simulada. Las confirmaciones usan `components/ConfirmDialog` (`tone="primary"` si no es destructiva), nunca `window.confirm`. Evidencia: `src/pages/bot-message/tabs/CampaignsTab.tsx`, `e2e/campaign.spec.ts`.
 
 - `npm run lint` ahora corre (antes fallaba por falta de `eslint.config.js`). Las reglas heredadas (`no-unused-vars`, `no-useless-escape`, `no-empty`) están como `warn` por deuda previa (116 avisos al 2026-12-02); el código nuevo debe quedar en 0. Evidencia: `eslint.config.js`.
 - Los tests corren con Vitest + jsdom (`npm test`); el setup está en `src/test/setup.ts`. `vite.config.ts` importa `defineConfig` de `vitest/config`.

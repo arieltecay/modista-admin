@@ -16,7 +16,6 @@ test('prepares a recovery campaign without calling real services', async ({ page
     if (method === 'POST' && path === '/api/recovery-campaigns') { started = true; return { _id: 'campaign-1' }; }
     return undefined;
   });
-  page.on('dialog', dialog => void dialog.accept());
   await page.goto('/admin/chat');
   await page.getByRole('tab', { name: 'Campañas' }).click();
   const checkbox = page.getByRole('checkbox');
@@ -34,6 +33,9 @@ test('prepares a recovery campaign without calling real services', async ({ page
   await expect(page.getByRole('button', { name: 'Iniciar campaña' })).toBeDisabled();
   await page.getByLabel('Revisé el costo aproximado').check();
   await page.getByRole('button', { name: 'Iniciar campaña' }).click();
+  const confirmStart = page.getByRole('dialog', { name: 'Iniciar campaña de recuperación' });
+  await expect(confirmStart.getByText(/1 persona con la plantilla recordatorio_inscripcion_v1/)).toBeVisible();
+  await confirmStart.getByRole('button', { name: 'Iniciar campaña' }).click();
   await expect(page.getByText(/1 pendientes|0\/1 aceptados por Meta/)).toBeVisible();
   expect(api.unexpected).toEqual([]);
   expect(api.blocked).toEqual([]);

@@ -1,8 +1,13 @@
 import GlobalModal from '../../../../components/shared/GlobalModal';
 import type { ConfirmDialogProps } from './types';
 
-/** Confirmation for destructive actions, accessible and consistent across the Messages tabs. */
-export const ConfirmDialog = ({ isOpen, title, message, confirmLabel, busy, onConfirm, onClose }: ConfirmDialogProps) => (
+const toneClasses = {
+  danger: 'bg-red-600 hover:bg-red-500',
+  primary: 'bg-indigo-600 hover:bg-indigo-700',
+};
+
+/** Confirmation dialog, accessible and consistent across the Messages tabs. */
+export const ConfirmDialog = ({ isOpen, title, message, confirmLabel, busy, onConfirm, onClose, tone = 'danger' }: ConfirmDialogProps) => (
   <GlobalModal
     isOpen={isOpen}
     onClose={() => !busy && onClose()}
@@ -13,7 +18,7 @@ export const ConfirmDialog = ({ isOpen, title, message, confirmLabel, busy, onCo
           type="button"
           onClick={onConfirm}
           disabled={busy}
-          className="inline-flex w-full justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50 sm:w-auto"
+          className={`inline-flex w-full justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto ${toneClasses[tone]}`}
         >
           {busy ? 'Procesando…' : confirmLabel}
         </button>

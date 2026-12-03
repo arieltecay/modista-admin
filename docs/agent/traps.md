@@ -1,6 +1,6 @@
 # Traps
 
-- En Campañas, las casillas requieren consentimiento registrado y vigente; "Registrar permiso" documenta una autorización ya obtenida, no la solicita. La paginación es de 20 filas y se prueba con API simulada. Las confirmaciones usan `components/ConfirmDialog` (`tone="primary"` si no es destructiva), nunca `window.confirm`. Evidencia: `src/pages/bot-message/tabs/CampaignsTab.tsx`, `e2e/campaign.spec.ts`.
+- En Campañas, las casillas requieren consentimiento registrado y vigente; "Registrar permiso" documenta una autorización ya obtenida, no la solicita. La paginación es de 20 filas y se prueba con API simulada. Evidencia: `src/pages/bot-message/tabs/CampaignsTab.tsx`, `e2e/campaign.spec.ts`.
 
 - `npm run lint` ahora corre (antes fallaba por falta de `eslint.config.js`). Las reglas heredadas (`no-unused-vars`, `no-useless-escape`, `no-empty`) están como `warn` por deuda previa (116 avisos al 2026-12-02); el código nuevo debe quedar en 0. Evidencia: `eslint.config.js`.
 - Los tests corren con Vitest + jsdom (`npm test`); el setup está en `src/test/setup.ts`. `vite.config.ts` importa `defineConfig` de `vitest/config`.
@@ -33,3 +33,4 @@
 - Tailwind 4 no tiene `bg-opacity-*`: la clase no hace nada y el fondo queda opaco. Usar `bg-gray-500/75`. Aún queda en `TestimonialsPage` y `FAQPage`. Evidencia: `GlobalModal.tsx`.
 - `break-words` pisa a `[overflow-wrap:anywhere]` y no corta palabras largas dentro de una celda `flex` (tarjeta de `stacked-table`): usar solo `anywhere`. Evidencia: `InvoicesTable`.
 - `stacked-table` cambia `display`, que en algunos lectores borra la semántica de tabla: por eso llevan `role` explícito (`table`, `row`, `cell`…). No quitarlos. Evidencia: `src/index.css`.
+- No usar `window.confirm`: confirmar con `components/shared/ConfirmDialog` + `hooks/useConfirmAction` (`tone="primary"` si no es destructiva). Los tests lo vigilan con `src/test/confirmDeletion.tsx`.

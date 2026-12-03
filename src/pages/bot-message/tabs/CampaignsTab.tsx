@@ -5,7 +5,7 @@ import { toTemplates, type TemplateRow } from '../utils/templates';
 import type { Candidate, Campaign, CostEstimate } from '../campaigns/types';
 import { notify } from '../../../components/shared/Toast';
 import GlobalModal from '../../../components/shared/GlobalModal';
-import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ConfirmDialog } from '../../../components/shared/ConfirmDialog';
 
 const CampaignsTab = () => {
   const [course, setCourse] = useState('');

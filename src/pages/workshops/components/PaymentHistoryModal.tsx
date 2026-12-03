@@ -1,9 +1,12 @@
 import { type FC, useState, useEffect, FormEvent, Fragment } from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle, Transition, TransitionChild } from '@headlessui/react';
 import toast from 'react-hot-toast';
-import { HiCurrencyDollar, HiX, HiCheck, HiTrash, HiCalendar } from 'react-icons/hi';
+import { HiX, HiCheck, HiTrash } from 'react-icons/hi';
+import { isAxiosError } from 'axios';
 import { addPayment, deletePayment } from '@/services/inscriptions/inscriptionService';
-import type { WorkshopInscription, Payment } from '../types';
+import type { WorkshopInscription } from '../types';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 
 interface PaymentHistoryModalProps {
   isOpen: boolean;
@@ -55,24 +58,23 @@ const PaymentHistoryModal: FC<PaymentHistoryModalProps> = ({ isOpen, onClose, in
       setAmount('');
       setNotes('');
       await onSuccess();
-    } catch (e: any) {
-      toast.error(e.response?.data?.message || 'Error al registrar el pago');
+    } catch (error) {
+      toast.error((isAxiosError<{ message?: string }>(error) && error.response?.data?.message) || 'Error al registrar el pago');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDeletePayment = async (paymentId: string) => {
-    if (!window.confirm('¿Estás seguro de eliminar este pago? Esta acción es irreversible.')) return;
-    
     try {
       await deletePayment(inscription._id, paymentId);
       toast.success('Pago eliminado');
       await onSuccess();
-    } catch (e) {
+    } catch {
       toast.error('Error al eliminar el pago');
     }
   };
+  const confirmDelete = useConfirmAction(handleDeletePayment);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(amount);
@@ -164,7 +166,8 @@ const PaymentHistoryModal: FC<PaymentHistoryModalProps> = ({ isOpen, onClose, in
                             </td>
                             <td className="py-4 text-right">
                               <button 
-                                onClick={() => p._id && handleDeletePayment(p._id)}
+                                onClick={() => p._id && confirmDelete.request(p._id)}
+                                aria-label={`Eliminar pago de ${formatCurrency(p.amount)} del ${new Date(p.date).toLocaleDateString('es-AR')}`}
                                 className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all opacity-0 group-hover:opacity-100"
                               >
                                 <HiTrash className="w-4 h-4" />
@@ -263,6 +266,7 @@ const PaymentHistoryModal: FC<PaymentHistoryModalProps> = ({ isOpen, onClose, in
                     </div>
                   </form>
                 </div>
+                <ConfirmDialog {...confirmDelete} title="Eliminar pago" message="Se elimina este pago del historial y cambia el saldo de la inscripción. No se puede deshacer." confirmLabel="Eliminar" />
               </DialogPanel>
             </TransitionChild>
           </div>

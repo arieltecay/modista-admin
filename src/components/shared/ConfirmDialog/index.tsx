@@ -1,4 +1,4 @@
-import GlobalModal from '../../../../components/shared/GlobalModal';
+import GlobalModal from '../GlobalModal';
 import type { ConfirmDialogProps } from './types';
 
 const toneClasses = {
@@ -6,7 +6,7 @@ const toneClasses = {
   primary: 'bg-indigo-600 hover:bg-indigo-700',
 };
 
-/** Confirmation dialog, accessible and consistent across the Messages tabs. */
+/** Confirmation dialog, accessible and consistent across the admin. */
 export const ConfirmDialog = ({ isOpen, title, message, confirmLabel, busy, onConfirm, onClose, tone = 'danger' }: ConfirmDialogProps) => (
   <GlobalModal
     isOpen={isOpen}

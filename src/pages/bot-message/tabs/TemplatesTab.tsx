@@ -5,7 +5,7 @@ import { notify } from '../../../components/shared/Toast';
 import { TemplateCard } from '../components/TemplateCard';
 import { TemplateTestDialog } from '../components/TemplateTestDialog';
 import { TemplateCreateDialog } from '../components/TemplateCreateDialog';
-import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ConfirmDialog } from '../../../components/shared/ConfirmDialog';
 import { LoadState } from '../components/LoadState';
 import { testComponentsFor, toTemplates, type TemplateRow } from '../utils/templates';
 import type { LoadStatus } from './types';

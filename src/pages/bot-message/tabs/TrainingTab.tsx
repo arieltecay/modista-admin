@@ -5,7 +5,7 @@ import { notify } from '../../../components/shared/Toast';
 import { BotInstruction, BotInstructionFormData } from '../types';
 import InstructionModal from '../components/InstructionModal';
 import { RuleCard } from '../components/RuleCard';
-import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ConfirmDialog } from '../../../components/shared/ConfirmDialog';
 import { LoadState } from '../components/LoadState';
 import { HowItWorks } from '../components/HowItWorks';
 import { toInstructions } from '../utils/rules';

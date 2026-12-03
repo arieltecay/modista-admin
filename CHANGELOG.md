@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+- Tarifarios, Testimonios, FAQ, Carrusel y Pagos de talleres confirman el borrado con el diálogo del panel en vez de la ventana del navegador. (Confirmaciones admin)
+- Campañas confirma "Iniciar campaña" y "Retirar permiso" con el diálogo del panel en vez de la ventana del navegador. (Campañas WhatsApp)
 - Dashboard de ventas: tabla "Plantillas de WhatsApp" (enviados, entregados, leídos, % de lectura y costo según Meta); la tarjeta suma fallidos, desde cuándo se registra y el costo por categoría. (feat/dashboard-whatsapp-analytics)
 - Campañas aclara cuándo se puede seleccionar un destinatario, muestra el permiso en un diálogo visible y mejora lista, filtros y paginación. (Campañas WhatsApp)
 - Mensajes incorpora Campañas para filtrar pendientes, registrar permiso, estimar costo y seguir envíos. (Campañas WhatsApp)

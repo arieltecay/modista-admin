@@ -33,3 +33,4 @@
 - Tailwind 4 no tiene `bg-opacity-*`: la clase no hace nada y el fondo queda opaco. Usar `bg-gray-500/75`. Aún queda en `TestimonialsPage` y `FAQPage`. Evidencia: `GlobalModal.tsx`.
 - `break-words` pisa a `[overflow-wrap:anywhere]` y no corta palabras largas dentro de una celda `flex` (tarjeta de `stacked-table`): usar solo `anywhere`. Evidencia: `InvoicesTable`.
 - `stacked-table` cambia `display`, que en algunos lectores borra la semántica de tabla: por eso llevan `role` explícito (`table`, `row`, `cell`…). No quitarlos. Evidencia: `src/index.css`.
+- No usar `window.confirm`: confirmar con `components/shared/ConfirmDialog` + `hooks/useConfirmAction` (`tone="primary"` si no es destructiva). Los tests lo vigilan con `src/test/confirmDeletion.tsx`.

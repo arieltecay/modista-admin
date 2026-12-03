@@ -17,6 +17,8 @@ import {
   XMarkIcon
 } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 
 const ICON_OPTIONS = [
   { name: 'question-mark-circle', icon: QuestionMarkCircleIcon },
@@ -56,7 +58,7 @@ const FAQPage: React.FC = () => {
       setLoading(true);
       const data = await faqService.getAllFAQs();
       setFaqs(data);
-    } catch (error) {
+    } catch {
       toast.error('Error al cargar las preguntas');
     } finally {
       setLoading(false);
@@ -77,21 +79,21 @@ const FAQPage: React.FC = () => {
       setEditingFaq(null);
       resetForm();
       fetchFaqs();
-    } catch (error) {
+    } catch {
       toast.error('Error al guardar');
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('¿Estás seguro de eliminar esta pregunta?')) return;
     try {
       await faqService.deleteFAQ(id);
       toast.success('Pregunta eliminada');
       fetchFaqs();
-    } catch (error) {
+    } catch {
       toast.error('Error al eliminar');
     }
   };
+  const confirmDelete = useConfirmAction(handleDelete);
 
   const handleEdit = (faq: FAQ) => {
     setEditingFaq(faq);
@@ -200,7 +202,8 @@ const FAQPage: React.FC = () => {
                         <PencilSquareIcon className="w-5 h-5" />
                       </button>
                       <button
-                        onClick={() => handleDelete(faq._id)}
+                        onClick={() => confirmDelete.request(faq._id)}
+                        aria-label={`Eliminar ${faq.question}`}
                         className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                       >
                         <TrashIcon className="w-5 h-5" />
@@ -328,6 +331,7 @@ const FAQPage: React.FC = () => {
           </div>
         </div>
       )}
+      <ConfirmDialog {...confirmDelete} title="Eliminar pregunta" message="Se elimina la pregunta de las preguntas frecuentes. No se puede deshacer." confirmLabel="Eliminar" />
     </div>
   );
 };

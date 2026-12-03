@@ -6,4 +6,6 @@ export interface ConfirmDialogProps {
   busy: boolean;
   onConfirm: () => void;
   onClose: () => void;
+  /** Confirm button color: red for destructive actions (default), indigo for starting something. */
+  tone?: 'danger' | 'primary';
 }

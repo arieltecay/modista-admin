@@ -1,11 +1,13 @@
-import React, { useState, useEffect, Fragment } from 'react';
+import { useState, useEffect } from 'react';
 import { carouselService } from '@/services/carouselService';
-import { CarouselSlide, CarouselSlideFormData } from './types';
+import type { CarouselSlide } from './types';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { PlusIcon, PencilIcon, TrashIcon, Bars3Icon, EyeIcon, EyeSlashIcon, XMarkIcon, CalendarIcon } from '@heroicons/react/24/outline';
+import { PlusIcon, PencilIcon, TrashIcon, Bars3Icon, XMarkIcon, CalendarIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -51,7 +53,7 @@ const SortableSlide = ({ slide, onEdit, onDelete }: { slide: CarouselSlide; onEd
         <button onClick={() => onEdit(slide)} className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors">
           <PencilIcon className="w-5 h-5" />
         </button>
-        <button onClick={() => onDelete(slide._id)} className="p-2 text-red-600 hover:bg-red-50 rounded-xl transition-colors">
+        <button onClick={() => onDelete(slide._id)} aria-label={`Eliminar ${slide.title}`} className="p-2 text-red-600 hover:bg-red-50 rounded-xl transition-colors">
           <TrashIcon className="w-5 h-5" />
         </button>
       </div>
@@ -92,7 +94,9 @@ export const CarouselManagerPage = () => {
     try {
       const data = await getCourses();
       setCourses(data);
-    } catch (e) {}
+    } catch {
+      // Sin cursos el selector de enlace queda vacío; el resto del carrusel sigue usable.
+    }
   };
 
   const loadSlides = async () => {
@@ -100,7 +104,7 @@ export const CarouselManagerPage = () => {
       setLoading(true); 
       const data = await carouselService.getAllSlides(); 
       setSlides(data.sort((a, b) => a.order - b.order)); 
-    } catch (e) {
+    } catch {
       toast.error('Error al cargar slides');
     } finally { 
       setLoading(false); 
@@ -159,16 +163,15 @@ export const CarouselManagerPage = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (window.confirm('¿Estás seguro de que deseas eliminar este slide?')) { 
-      try { 
-        await carouselService.deleteSlide(id); 
-        setSlides(prev => prev.filter(s => s._id !== id));
-        toast.success('Slide eliminado');
-      } catch (e) {
-        toast.error('Error al eliminar');
-      } 
+    try {
+      await carouselService.deleteSlide(id);
+      setSlides(prev => prev.filter(s => s._id !== id));
+      toast.success('Slide eliminado');
+    } catch {
+      toast.error('Error al eliminar');
     }
   };
+  const confirmDelete = useConfirmAction(handleDelete);
 
   const onDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
@@ -181,7 +184,7 @@ export const CarouselManagerPage = () => {
       try {
         await carouselService.reorderSlides(newArray.map((s, i) => ({ slideId: s._id, order: i })));
         toast.success('Orden actualizado');
-      } catch (e) {
+      } catch {
         toast.error('Error al guardar el nuevo orden');
         loadSlides();
       }
@@ -214,7 +217,7 @@ export const CarouselManagerPage = () => {
               <AnimatePresence>
                 {slides.map(s => (
                   <motion.div key={s._id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}>
-                    <SortableSlide slide={s} onEdit={openModal} onDelete={handleDelete} />
+                    <SortableSlide slide={s} onEdit={openModal} onDelete={confirmDelete.request} />
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -347,6 +350,7 @@ export const CarouselManagerPage = () => {
           </div>
         )}
       </AnimatePresence>
+      <ConfirmDialog {...confirmDelete} title="Eliminar slide" message="Se elimina el slide del carrusel. No se puede deshacer." confirmLabel="Eliminar" />
     </div>
   );
 };

@@ -13,6 +13,8 @@ import {
   EyeSlashIcon
 } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 
 const TariffListPage: React.FC = () => {
   const [tariffs, setTariffs] = useState<AvailableTariffMeta[]>([]);
@@ -28,7 +30,7 @@ const TariffListPage: React.FC = () => {
       setLoading(true);
       const data = await tariffService.getAllTariffsMeta();
       setTariffs(data);
-    } catch (error) {
+    } catch {
       toast.error('Error al cargar la lista de tarifarios');
     } finally {
       setLoading(false);
@@ -36,15 +38,15 @@ const TariffListPage: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('¿Estás seguro de eliminar este tarifario?')) return;
     try {
       await tariffService.deleteTariff(id);
       toast.success('Tarifario eliminado');
       fetchTariffs();
-    } catch (error) {
+    } catch {
       toast.error('Error al eliminar el tarifario');
     }
   };
+  const confirmDelete = useConfirmAction(handleDelete);
 
   const handleDuplicate = async (id: string) => {
     try {
@@ -52,7 +54,7 @@ const TariffListPage: React.FC = () => {
       await tariffService.duplicateTariff(id);
       toast.success('Tarifario duplicado correctamente (Inactivo)', { id: 'duplicate' });
       fetchTariffs();
-    } catch (error) {
+    } catch {
       toast.error('Error al duplicar el tarifario', { id: 'duplicate' });
     }
   };
@@ -138,9 +140,10 @@ const TariffListPage: React.FC = () => {
                         <PencilSquareIcon className="w-5 h-5" />
                       </button>
                       <button
-                        onClick={() => handleDelete(tariff._id)}
+                        onClick={() => confirmDelete.request(tariff._id)}
                         className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                         title="Eliminar"
+                        aria-label={`Eliminar ${tariff.title}`}
                       >
                         <TrashIcon className="w-5 h-5" />
                       </button>
@@ -159,6 +162,7 @@ const TariffListPage: React.FC = () => {
           </table>
         </div>
       )}
+      <ConfirmDialog {...confirmDelete} title="Eliminar tarifario" message="Se elimina el tarifario y deja de mostrarse. No se puede deshacer." confirmLabel="Eliminar" />
     </div>
   );
 };

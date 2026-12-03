@@ -5,7 +5,7 @@ import { useNotifications } from '../../../context/NotificationContext';
 import FAQModal from '../components/FAQModal';
 import { ChatList } from '../components/ChatList';
 import { ChatThread } from '../components/ChatThread';
-import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ConfirmDialog } from '../../../components/shared/ConfirmDialog';
 import { useChatList } from '../hooks/useChatList';
 import { useOpenConversation } from '../hooks/useOpenConversation';
 import { toListEntries, toThreadMessages, matchesFilters } from '../utils/inboxView';

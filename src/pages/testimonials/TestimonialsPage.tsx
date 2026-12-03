@@ -13,6 +13,8 @@ import {
   ChatBubbleBottomCenterTextIcon
 } from '@heroicons/react/24/outline';
 import { toast } from 'react-hot-toast';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { useConfirmAction } from '@/hooks/useConfirmAction';
 
 interface TestimonialFormData {
   name: string;
@@ -59,7 +61,7 @@ const TestimonialsPage: React.FC = () => {
       setLoading(true);
       const data = await testimonialService.getAll();
       setTestimonials(Array.isArray(data) ? data : []);
-    } catch (error) {
+    } catch {
       toast.error('Error al cargar los testimonios');
       setTestimonials([]);
     } finally {
@@ -97,21 +99,21 @@ const TestimonialsPage: React.FC = () => {
       setEditingTestimonial(null);
       setFormData(EMPTY_FORM);
       fetchTestimonials();
-    } catch (error) {
+    } catch {
       toast.error('Error al guardar');
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('¿Estás seguro de eliminar este testimonio?')) return;
     try {
       await testimonialService.delete(id);
       toast.success('Testimonio eliminado');
       fetchTestimonials();
-    } catch (error) {
+    } catch {
       toast.error('Error al eliminar');
     }
   };
+  const confirmDelete = useConfirmAction(handleDelete);
 
   const handleEdit = (testimonial: Testimonial) => {
     setEditingTestimonial(testimonial);
@@ -132,7 +134,7 @@ const TestimonialsPage: React.FC = () => {
       await testimonialService.update(testimonial._id, { isActive: !testimonial.isActive });
       toast.success(`Testimonio ${testimonial.isActive ? 'desactivado' : 'activado'}`);
       fetchTestimonials();
-    } catch (error) {
+    } catch {
       toast.error('Error al cambiar el estado');
     }
   };
@@ -238,7 +240,8 @@ const TestimonialsPage: React.FC = () => {
                       <PencilSquareIcon className="w-5 h-5" />
                     </button>
                     <button
-                      onClick={() => handleDelete(t._id)}
+                      onClick={() => confirmDelete.request(t._id)}
+                      aria-label={`Eliminar testimonio de ${t.name}`}
                       className="text-red-600 hover:text-red-900"
                     >
                       <TrashIcon className="w-5 h-5" />
@@ -381,6 +384,7 @@ const TestimonialsPage: React.FC = () => {
           </div>
         </div>
       )}
+      <ConfirmDialog {...confirmDelete} title="Eliminar testimonio" message="Se elimina el testimonio de todas las landings. No se puede deshacer." confirmLabel="Eliminar" />
     </div>
   );
 };

@@ -82,6 +82,17 @@ test('on a 1440px screen the invoices fit without scrolling and each action read
   }
 });
 
+test('from 1280 px the course list fits its card without a sideways scroll', async ({ page }) => {
+  await page.goto('/admin/courses');
+  const table = page.locator('table');
+  await expect(table.getByText('CLASES LIBRES DE COSTURA')).toBeVisible();
+  const box = table.locator('..');
+  for (const width of [1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect.soft(await box.evaluate((element) => element.scrollWidth - element.clientWidth), `${width}px`).toBeLessThanOrEqual(0);
+  }
+});
+
 test('a dialog leaves the page visible behind it', async ({ page }) => {
   await page.goto('/admin/invoices');
   await page.getByRole('button', { name: 'Nota de crédito' }).click();

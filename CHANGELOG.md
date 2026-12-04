@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Cursos entra sin scroll lateral desde 1280 px: celdas más compactas, título en dos líneas y fecha `dd/mm/aaaa`. (Cursos responsive)
 - Tarifarios, Testimonios, FAQ, Carrusel y Pagos de talleres confirman el borrado con el diálogo del panel en vez de la ventana del navegador. (Confirmaciones admin)
 - Campañas confirma "Iniciar campaña" y "Retirar permiso" con el diálogo del panel en vez de la ventana del navegador. (Campañas WhatsApp)
 - Dashboard de ventas: tabla "Plantillas de WhatsApp" (enviados, entregados, leídos, % de lectura y costo según Meta); la tarjeta suma fallidos, desde cuándo se registra y el costo por categoría. (feat/dashboard-whatsapp-analytics)

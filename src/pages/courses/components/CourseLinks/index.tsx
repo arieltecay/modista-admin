@@ -2,8 +2,7 @@ import React from 'react';
 import { CourseLinksProps } from './types';
 
 const CourseLinks: React.FC<CourseLinksProps> = ({ course, variant = 'mobile' }) => {
-  const { deeplink, coursePaid } = course;
-  const videoUrl = (course as any).videoUrl;
+  const { deeplink, coursePaid, videoUrl } = course;
 
   if (!deeplink && !videoUrl && !coursePaid) {
     return null;
@@ -17,7 +16,7 @@ const CourseLinks: React.FC<CourseLinksProps> = ({ course, variant = 'mobile' })
 
   const containerClass = variant === 'mobile'
     ? 'mt-2 flex space-x-2'
-    : 'mt-1 flex space-x-3';
+    : 'mt-1 flex flex-wrap gap-x-3';
 
   const linkBaseClass = 'text-xs underline';
   const colorClasses: Record<string, string> = {

@@ -93,6 +93,15 @@ test('from 1280 px the course list fits its card without a sideways scroll', asy
   }
 });
 
+test('the sidebar menu scrolls with a thin scrollbar on a clear track, not the white default', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/admin/courses');
+  const menu = page.getByRole('navigation');
+  expect(await menu.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  await expect(menu).toHaveCSS('scrollbar-width', 'thin');
+  expect(await menu.evaluate((element) => getComputedStyle(element).scrollbarColor)).toMatch(/ (transparent|rgba\(0, 0, 0, 0\))$/);
+});
+
 test('a dialog leaves the page visible behind it', async ({ page }) => {
   await page.goto('/admin/invoices');
   await page.getByRole('button', { name: 'Nota de crédito' }).click();

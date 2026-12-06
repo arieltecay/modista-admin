@@ -1,4 +1,5 @@
-import { Course, SortConfig } from '../../types';
+import type { Course } from '@/services/types';
+import type { SortConfig } from '../../types';
 
 export interface CourseListDesktopProps {
   courses: Course[];

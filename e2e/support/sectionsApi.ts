@@ -38,12 +38,20 @@ const invoices = [
   { ...invoice, id: 'i3', status: 'failed', number: 130, publicUrl: undefined, emailSentAt: undefined, lastError: `10015: ${LONG_VALUE}` },
 ];
 
+/** Admin course list rows: the longest real titles, categories and links side by side. */
+const adminCourse = {
+  _id: 'a1', id: 'a1', title: LONG_TITLE, category: 'CLASES LIBRES DE COSTURA', price: 48000, isPresencial: true, status: 'active',
+  createdAt: '2026-09-01T12:00:00.000Z', deeplink: 'https://wa.me/1', videoUrl: 'https://youtu.be/a', coursePaid: 'https://modista-app.com/c',
+};
+const adminCourses = [adminCourse, { ...adminCourse, _id: 'a2', id: 'a2', category: 'Moldería y confeccion', isPresencial: false, status: 'inactive' }];
+
 /** Deliberately long fictional data: what breaks a phone layout when a section does not wrap. */
 const ANSWERS: Record<string, unknown> = {
   '/api/coupons': { items: [coupon, { ...coupon, id: 'c2', code: 'HOLA10', type: 'percent', value: 10, active: false, status: 'paused', maxUses: null }], page: 1, limit: 10, total: 25 },
   '/api/coupons/c1': couponDetail,
   '/api/invoices': { items: invoices, page: 1, limit: 20, total: 3 },
   '/api/coupons/summary': { activeCoupons: 12, uses: 340, discountTotal: 12500000, netRevenue: 987654321 },
+  '/api/courses/admin': { data: adminCourses, total: 2 },
   '/api/courses': [{ _id: 'm1', uuid: 'course-1', id: 'course-1', title: LONG_TITLE, price: 125000 }],
   '/api/admin/acquisition/overview': overviewResponse({ revenue: 987654321, unlinked: { leads: 1, purchases: 1, partialPayments: 0, revenue: 5000 } }),
   '/api/admin/acquisition/channels': channelsResponse({ unlinked: { leads: 1, purchases: 1, partialPayments: 0, revenue: 5000 } }),
@@ -83,6 +91,7 @@ const PARAMS: Record<string, string[]> = {
   '/api/dashboard/whatsapp-meta-analytics': DASHBOARD_RANGE,
   '/api/funnel/stats': DASHBOARD_RANGE,
   '/api/coupons': ['page', 'limit'],
+  '/api/courses/admin': ['page', 'limit', 'sortBy', 'sortOrder', 'search'],
   '/api/invoices': ['page', 'limit'],
   '/api/admin/acquisition/overview': REPORT,
   '/api/admin/acquisition/channels': REPORT,

@@ -32,6 +32,7 @@
 - `InfoTip` se ancla al ancestro `relative` más cercano desde `sm`: la cabecera que lo use debe ser `relative`. En celular es un panel fijo abajo: puede tapar otro botón de ayuda y pedir un toque extra (aceptado). Evidencia: `OverviewCards`.
 - Tailwind 4 no tiene `bg-opacity-*`: la clase no hace nada y el fondo queda opaco. Usar `bg-gray-500/75`. Aún queda en `TestimonialsPage` y `FAQPage`. Evidencia: `GlobalModal.tsx`.
 - Tabla de Cursos: entra en 846 px de caja a 1280 px (el layout limita a `max-w-7xl`). Ancho justo: un `whitespace-nowrap`, padding o fecha larga nueva vuelve a dar scroll lateral. Evidencia: `CourseListDesktop`, `e2e/desktop-layout.spec.ts`.
+- `custom-scrollbar` (sidebar, `<main>`, modales) se define en `src/index.css`; antes no existía y el navegador mostraba su barra blanca cuando el sistema muestra barras siempre. Las capturas headless no la muestran: verificar el estilo, no la imagen. Evidencia: `e2e/desktop-layout.spec.ts`.
 - `break-words` pisa a `[overflow-wrap:anywhere]` y no corta palabras largas dentro de una celda `flex` (tarjeta de `stacked-table`): usar solo `anywhere`. Evidencia: `InvoicesTable`.
 - `stacked-table` cambia `display`, que en algunos lectores borra la semántica de tabla: por eso llevan `role` explícito (`table`, `row`, `cell`…). No quitarlos. Evidencia: `src/index.css`.
 - No usar `window.confirm`: confirmar con `components/shared/ConfirmDialog` + `hooks/useConfirmAction` (`tone="primary"` si no es destructiva). Los tests lo vigilan con `src/test/confirmDeletion.tsx`.

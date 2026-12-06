@@ -26,6 +26,17 @@
 }
 
 /*
+  Barra de scroll fina y sin fondo para el menú lateral, el <main> y los modales: sin esta clase el
+  navegador pinta su barra blanca por defecto, que sobre el sidebar oscuro se ve como un parche.
+*/
+@layer components {
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(148 163 184 / 0.5) transparent;
+  }
+}
+
+/*
   Tablas anchas en celular: cada fila se ve como tarjeta "etiqueta: valor" (la etiqueta sale de
   `data-label`). Es la misma tabla, sin duplicar el contenido en otro componente.
   Con `stacked-table-sortable` los encabezados quedan visibles como botones de orden.

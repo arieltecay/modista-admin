@@ -6,7 +6,7 @@ import TrainingTab from './tabs/TrainingTab';
 import TemplatesTab from './tabs/TemplatesTab';
 import EnrollmentTab from './tabs/EnrollmentTab';
 import CampaignsTab from './tabs/CampaignsTab';
-import { SectionTabs } from './components/SectionTabs';
+import { SectionTabs } from '@/components/shared/SectionTabs';
 import { SectionErrorBoundary } from './components/SectionErrorBoundary';
 
 type TabId = 'inbox' | 'rules' | 'templates' | 'enrollment' | 'campaigns';
@@ -37,7 +37,7 @@ const BotMessagePage = () => {
         <p className="mt-1 text-sm text-slate-500">Conversaciones y respuestas automáticas de Mila en WhatsApp e Instagram.</p>
       </header>
 
-      <SectionTabs tabs={TABS} active={activeTab} onChange={setActiveTab} />
+      <SectionTabs tabs={TABS} active={activeTab} onChange={setActiveTab} ariaLabel="Secciones de mensajes" />
 
       {/* The inbox stays mounted (hidden) so the open conversation and the draft survive tab changes. */}
       <div id="panel-inbox" role="tabpanel" aria-labelledby="tab-inbox" hidden={activeTab !== 'inbox'} className="min-h-0 flex-1">

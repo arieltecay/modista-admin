@@ -1,8 +1,8 @@
 import type { SectionTabsProps } from './types';
 
-/** Tabs of the Messages section. On phones they wrap in a 2×2 grid so none is off-screen. */
-export const SectionTabs = <T extends string>({ tabs, active, onChange }: SectionTabsProps<T>) => (
-  <div role="tablist" aria-label="Secciones de mensajes" className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm sm:flex sm:w-fit">
+/** Tabs of a section (Mensajes, Testimonios). On phones they wrap in a 2-column grid so none is off-screen. */
+export const SectionTabs = <T extends string>({ tabs, active, onChange, ariaLabel }: SectionTabsProps<T>) => (
+  <div role="tablist" aria-label={ariaLabel} className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm sm:flex sm:w-fit">
     {tabs.map(tab => {
       const selected = tab.id === active;
       return (

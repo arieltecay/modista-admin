@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Testimonios suma pestañas: "Comentarios" (aprobar, rechazar, responder o destacar reseñas de compradores) y "Envíos de mails" (embudo del pedido de reseña y envío manual). (Reseñas de cursos)
 - El menú lateral, el contenido y los modales usan una barra de scroll fina y sin fondo blanco. (Sidebar scrollbar)
 - Cursos entra sin scroll lateral desde 1280 px: celdas más compactas, título en dos líneas y fecha `dd/mm/aaaa`. (Cursos responsive)
 - Tarifarios, Testimonios, FAQ, Carrusel y Pagos de talleres confirman el borrado con el diálogo del panel en vez de la ventana del navegador. (Confirmaciones admin)

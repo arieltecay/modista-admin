@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Login: una cuenta que no es admin ya no deja el panel en un bucle de redirecciones ni queda guardada. (fix/admin-role-redirect-loop)
 - Testimonios suma pestañas: "Comentarios" (aprobar, rechazar, responder o destacar reseñas de compradores) y "Envíos de mails" (embudo del pedido de reseña y envío manual). (Reseñas de cursos)
 - El menú lateral, el contenido y los modales usan una barra de scroll fina y sin fondo blanco. (Sidebar scrollbar)
 - Cursos entra sin scroll lateral desde 1280 px: celdas más compactas, título en dos líneas y fecha `dd/mm/aaaa`. (Cursos responsive)

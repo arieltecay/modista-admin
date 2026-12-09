@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthForm from './components/AuthForm';
 import { loginUser } from '@/services/auth/authService';
 import { useAuth } from '@/hooks/useAuth';
 import toast from 'react-hot-toast';
+import type { LoginCredentials } from './types';
 
 const LoginPage = () => {
   const [loading, setLoading] = useState(false);
@@ -11,25 +12,21 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  const handleLogin = async (credentials: any) => {
+  const handleLogin = async (credentials: LoginCredentials) => {
     setLoading(true);
     setError(null);
-    console.log('Intentando login con:', { ...credentials, password: '***' });
-
     try {
       const response = await loginUser(credentials);
-      console.log('Respuesta de login exitosa:', response);
+      // Only an admin session is kept: a stored non-admin session sends every visit back to the login.
+      if (response.user.role !== 'admin') {
+        setError('No tienes permisos de administrador');
+        return;
+      }
       login(response.token, response.user);
       toast.success('¡Inicio de sesión exitoso!');
-
-      if (response.user.role === 'admin') {
-        navigate('/admin/dashboard');
-      } else {
-        setError('No tienes permisos de administrador');
-      }
-    } catch (error: any) {
-      console.error('Error capturado en LoginPage:', error);
-      setError(error.message || 'Error al iniciar sesión');
+      navigate('/admin/dashboard');
+    } catch (error: unknown) {
+      setError(error instanceof Error ? error.message : 'Error al iniciar sesión');
     } finally {
       setLoading(false);
     }

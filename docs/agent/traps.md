@@ -38,3 +38,4 @@
 - No usar `window.confirm`: confirmar con `components/shared/ConfirmDialog` + `hooks/useConfirmAction` (`tone="primary"` si no es destructiva). Los tests lo vigilan con `src/test/confirmDeletion.tsx`.
 - `SectionTabs` vive en `components/shared/` (lo usan Mensajes y Testimonios): pasar `ariaLabel`, si no las dos páginas anuncian el mismo nombre. Evidencia: `components/shared/SectionTabs/types.ts`.
 - "Destacar como testimonio" copia la reseña a Testimonios (editarla allá no cambia la reseña). El botón se bloquea solo en la sesión: el API no sabe qué reseña ya se destacó, así que otro día se puede duplicar. Evidencia: `tabs/ReviewsTab/index.tsx`.
+- Un rol sin permiso va a `/login`, nunca a `/`: `/` redirige a `/admin/dashboard` y con una sesión que no es admin el panel quedaba en un bucle infinito. El login tampoco guarda la sesión de quien no es admin. Evidencia: `components/ProtectedRoute/index.tsx`, `pages/auth/LoginPage.tsx`.

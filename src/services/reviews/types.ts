@@ -45,7 +45,7 @@ export type RequestStatus = 'sending' | 'sent' | 'failed' | 'bounced' | 'opted_o
 export type RequestListStatus = 'eligible' | RequestStatus | 'reviewed';
 
 export interface RequestSummary {
-  /** Brevo configured and sending switched on. */
+  /** Brevo configured: the manual send works (the daily cron also needs its own switch). */
   configured: boolean;
   eligible: number;
   sending: number;

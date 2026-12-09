@@ -149,10 +149,10 @@ const TestimonialsPage: React.FC = () => {
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+          <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
             <ChatBubbleBottomCenterTextIcon className="w-8 h-8 text-indigo-600" />
             Gestión de Testimonios
-          </h1>
+          </h2>
           <p className="text-gray-600">
             Administra los comentarios de tus alumnas. Se muestran en la Home y en las Landing Pages
             (los asociados a un curso aparecen solo en la landing de ese curso).

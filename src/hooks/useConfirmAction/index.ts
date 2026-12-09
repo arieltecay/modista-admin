@@ -22,6 +22,7 @@ export const useConfirmAction = <T>(action: (value: T) => Promise<void> | void):
 
   return {
     isOpen: pending !== null,
+    value: pending ? pending.value : null,
     busy,
     request: value => setPending({ value }),
     onConfirm,

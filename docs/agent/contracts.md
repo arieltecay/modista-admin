@@ -20,3 +20,4 @@
 
 - Inscripciones: `PAGÓ` envía `{paymentStatus:'paid',amount}`; `invoiceStatus` controla la acción de alta histórica por `POST /api/invoices/inscriptions/:id/issue` con `{total}`.
 - El panel oculta REV en pagos manuales o facturados; la corrección fiscal se gestiona desde Facturas y el historial de pago confirmado no se edita desde Inscripciones.
+- Reseñas (`services/reviews`): `GET /reviews/admin?status&page&limit` → `{items,total,counts,page,limit}`; `PATCH /reviews/admin/:id` `{status?, adminReply?}` (`null` quita la respuesta); `GET /review-requests/summary` (`configured` = Brevo listo y envíos activos); `GET /review-requests?status&page&limit`; `POST /review-requests/:inscriptionId/send` (409/503 traen el motivo en `message`).

@@ -1,9 +1,9 @@
 import type { FC } from 'react';
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { apiClient } from '@/services/config/apiClient';
 import { 
-  HiCloudUpload, 
-  HiCheckCircle, 
+  HiCloudUpload,
+  HiCollection,
   HiOutlinePhotograph, 
   HiTrash, 
   HiSparkles, 
@@ -14,6 +14,14 @@ import {
   HiInformationCircle
 } from 'react-icons/hi';
 import toast from 'react-hot-toast';
+import { MediaLibraryModal } from './MediaLibraryModal';
+
+type AspectRatio = 'original' | '1:1' | '16:9' | '4:5' | '9:16';
+
+interface UploadResponse {
+  imageUrl: string;
+  publicId: string;
+}
 
 interface CloudinaryImageUploaderProps {
   selectedImage: string;
@@ -28,11 +36,10 @@ const CloudinaryImageUploader: FC<CloudinaryImageUploaderProps> = ({
   recommendedHint 
 }) => {
   const [isUploading, setIsUploading] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
   const [removeBackgroundOnUpload, setRemoveBackgroundOnUpload] = useState(false);
-  const [currentPublicId, setCurrentPublicId] = useState<string | null>(null);
+  const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [showTools, setShowTools] = useState(false);
-  const [aspectRatio, setAspectRatio] = useState<'original' | '1:1' | '16:9' | '4:5' | '9:16'>('original');
+  const [aspectRatio, setAspectRatio] = useState<AspectRatio>('original');
   const [isSmartCropping, setIsSmartCropping] = useState(false);
   const [originalUrl, setOriginalUrl] = useState<string>('');
 
@@ -72,10 +79,18 @@ const CloudinaryImageUploader: FC<CloudinaryImageUploaderProps> = ({
     return `${baseUrl}/${transformations.join('/')}/${fileName}`;
   }, [originalUrl, selectedImage, aspectRatio, isSmartCropping]);
 
-  const handleFileChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) handleUpload(file);
-  }, [removeBackgroundOnUpload]);
+  };
+
+  /** La URL original pasa a ser la fuente del preview y del formulario, igual que tras una subida. */
+  const applyImage = (imageUrl: string, publicId: string) => {
+    setOriginalUrl(imageUrl);
+    onImageSelect(imageUrl, publicId);
+    setAspectRatio('original');
+    setIsSmartCropping(false);
+  };
 
   const handleUpload = async (file: File) => {
     setIsUploading(true);
@@ -83,29 +98,22 @@ const CloudinaryImageUploader: FC<CloudinaryImageUploaderProps> = ({
     formData.append('removeBackground', String(removeBackgroundOnUpload));
     formData.append('image', file);
     try {
-      const response: any = await apiClient.post('/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
-      const { imageUrl, publicId } = response;
-      setCurrentPublicId(publicId);
-      setOriginalUrl(imageUrl); // Guardamos la URL ORIGINAL como fuente canónica
-      onImageSelect(imageUrl, publicId); // Siempre enviamos la original al formulario
-      setAspectRatio('original');
-      setIsSmartCropping(false);
+      // El interceptor de apiClient ya devuelve el cuerpo de la respuesta.
+      const { imageUrl, publicId } = (await apiClient.post('/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })) as UploadResponse;
+      applyImage(imageUrl, publicId);
       toast.success('Imagen lista y optimizada');
-    } catch (error) {
+    } catch {
       toast.error('Error al subir la imagen');
     } finally { setIsUploading(false); }
   };
 
-  const handleDelete = async () => {
-    if (!currentPublicId) { onImageSelect('', ''); return; }
-    setIsDeleting(true);
-    try {
-      await apiClient.delete(`/upload?publicId=${currentPublicId}`);
-      onImageSelect('', '');
-      setCurrentPublicId(null);
-      setOriginalUrl('');
-      toast.success('Imagen eliminada');
-    } catch (error) { toast.error('Error al eliminar'); } finally { setIsDeleting(false); }
+  // Solo saca la imagen del formulario: queda en Cloudinary porque otro curso o el carrusel pueden usarla.
+  // Se borra a mano desde la biblioteca.
+  const handleClear = () => {
+    onImageSelect('', '');
+    setOriginalUrl('');
   };
 
   // Solo actualiza el preview, NO persiste en el formulario
@@ -140,14 +148,23 @@ const CloudinaryImageUploader: FC<CloudinaryImageUploaderProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="space-y-6">
           <div className="relative">
-            <input type="file" id="image-upload" className="hidden" accept="image/*" onChange={handleFileChange} disabled={isUploading || isDeleting} />
-            <label htmlFor="image-upload" className={`flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-[2rem] transition-all cursor-pointer ${(isUploading || isDeleting) ? 'opacity-50 cursor-not-allowed bg-gray-50' : 'hover:bg-indigo-50/30 hover:border-indigo-300 border-gray-200'}`}>
+            <input type="file" id="image-upload" className="hidden" accept="image/*" onChange={handleFileChange} disabled={isUploading} />
+            <label htmlFor="image-upload" className={`flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-[2rem] transition-all cursor-pointer ${isUploading ? 'opacity-50 cursor-not-allowed bg-gray-50' : 'hover:bg-indigo-50/30 hover:border-indigo-300 border-gray-200'}`}>
               {isUploading ? <div className="animate-spin w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full"></div> : <div className="text-center p-6"><HiCloudUpload size={40} className="mx-auto text-indigo-400 mb-2" /><p className="text-sm font-bold text-gray-800">Cargar Foto</p></div>}
             </label>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsLibraryOpen(true)}
+            disabled={isUploading}
+            className="w-full flex items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white py-3 text-sm font-bold text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50/30 disabled:opacity-50"
+          >
+            <HiCollection size={20} />
+            Elegir de la biblioteca
+          </button>
           { (originalUrl || selectedImage) && (
             <div className="bg-gray-50/50 rounded-3xl border border-gray-100 overflow-hidden">
-              <button onClick={() => setShowTools(!showTools)} className="w-full flex items-center justify-between p-4 hover:bg-gray-50">
+              <button type="button" onClick={() => setShowTools(!showTools)} className="w-full flex items-center justify-between p-4 hover:bg-gray-50">
                 <div className="flex items-center space-x-2 text-indigo-600">
                   <HiArrowsExpand size={20} />
                   <span className="text-sm font-bold uppercase">Adaptar Tamaño (solo preview)</span>
@@ -158,7 +175,7 @@ const CloudinaryImageUploader: FC<CloudinaryImageUploaderProps> = ({
                 <div className="p-5 pt-0 space-y-5">
                   <div>
                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Ratio de aspecto</label>
-                    <select value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value as any)} className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm">
+                    <select value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value as AspectRatio)} className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm">
                       <option value="original">Original</option>
                       <option value="1:1">1:1 (Cuadrado)</option>
                       <option value="4:5">4:5 (Curso · Retrato)</option>
@@ -179,10 +196,10 @@ const CloudinaryImageUploader: FC<CloudinaryImageUploaderProps> = ({
                     </div>
                   )}
                   <div className="flex space-x-3 pt-2">
-                    <button onClick={applyChanges} className="flex-1 bg-indigo-600 text-white py-2 rounded-xl text-sm font-bold" disabled={aspectRatio === 'original' && !isSmartCropping}>
+                    <button type="button" onClick={applyChanges} className="flex-1 bg-indigo-600 text-white py-2 rounded-xl text-sm font-bold" disabled={aspectRatio === 'original' && !isSmartCropping}>
                       Aplicar al preview
                     </button>
-                    <button onClick={resetChanges} className="px-4 bg-white border border-gray-200 rounded-xl">
+                    <button type="button" onClick={resetChanges} aria-label="Restablecer vista" className="px-4 bg-white border border-gray-200 rounded-xl">
                       <HiRefresh size={20} />
                     </button>
                   </div>
@@ -195,13 +212,14 @@ const CloudinaryImageUploader: FC<CloudinaryImageUploaderProps> = ({
           { (originalUrl || selectedImage) ? (
             <>
               <img src={transformedUrl} alt="Vista previa" className="max-w-full max-h-full object-contain" />
-              <button type="button" onClick={handleDelete} className="absolute top-4 right-4 bg-white/90 text-red-600 p-2 rounded-2xl"><HiTrash size={20} /></button>
+              <button type="button" onClick={handleClear} aria-label="Quitar imagen" title="Quitar imagen (queda en la biblioteca)" className="absolute top-4 right-4 bg-white/90 text-red-600 p-2 rounded-2xl"><HiTrash size={20} /></button>
             </>
           ) : (
             <HiOutlinePhotograph size={64} className="opacity-20" />
           )}
         </div>
       </div>
+      <MediaLibraryModal isOpen={isLibraryOpen} selectedImage={originalUrl || selectedImage} onSelect={applyImage} onClose={() => setIsLibraryOpen(false)} />
     </div>
   );
 };

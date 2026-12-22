@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Cursos y Carrusel: "Elegir de la biblioteca" reusa una imagen ya subida; el tacho solo la quita del formulario y el borrado se hace a mano en la biblioteca. (feat/media-library)
 - Login: una cuenta que no es admin ya no deja el panel en un bucle de redirecciones ni queda guardada. (fix/admin-role-redirect-loop)
 - Testimonios suma pestañas: "Comentarios" (aprobar, rechazar, responder o destacar reseñas de compradores) y "Envíos de mails" (embudo del pedido de reseña y envío manual). (Reseñas de cursos)
 - El menú lateral, el contenido y los modales usan una barra de scroll fina y sin fondo blanco. (Sidebar scrollbar)

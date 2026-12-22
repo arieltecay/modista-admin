@@ -87,14 +87,35 @@ describe('MediaLibraryModal', () => {
   });
 
   it('keeps the image and shows the API reason when the delete fails', async () => {
-    service.deleteMedia.mockRejectedValue(new Error('La imagen está en uso en un curso, el carrusel o un usuario.'));
+    service.deleteMedia.mockRejectedValue(new Error('La imagen está en uso (cursos, carrusel, testimonios o la web).'));
     renderModal();
 
     await userEvent.click(within(await screen.findByRole('listitem', { name: 'modista_app/libre' })).getByRole('button', { name: 'Borrar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Borrar imagen' }));
 
-    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('La imagen está en uso en un curso, el carrusel o un usuario.'));
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('La imagen está en uso (cursos, carrusel, testimonios o la web).'));
     expect(card('libre')).toBeInTheDocument();
+  });
+
+  it('ignores a "Cargar más" that arrives after the library was reopened, and never repeats an image', async () => {
+    let resolveStale: (page: unknown) => void = () => {};
+    service.listMedia
+      .mockResolvedValueOnce({ items: [image('uno')], nextCursor: 'c1' })
+      .mockReturnValueOnce(new Promise(resolve => (resolveStale = resolve)))
+      .mockResolvedValueOnce({ items: [image('nuevo')], nextCursor: 'c2' })
+      .mockResolvedValueOnce({ items: [image('nuevo'), image('tres')], nextCursor: null });
+    const { rerender } = render(<MediaLibraryModal isOpen selectedImage="" onSelect={vi.fn()} onClose={vi.fn()} />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cargar más' }));
+    rerender(<MediaLibraryModal isOpen={false} selectedImage="" onSelect={vi.fn()} onClose={vi.fn()} />);
+    rerender(<MediaLibraryModal isOpen selectedImage="" onSelect={vi.fn()} onClose={vi.fn()} />);
+    await screen.findByRole('listitem', { name: 'modista_app/nuevo' });
+    resolveStale({ items: [image('viejo')], nextCursor: null });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cargar más' }));
+    await screen.findByRole('listitem', { name: 'modista_app/tres' });
+    expect(screen.queryByRole('listitem', { name: 'modista_app/viejo' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('listitem', { name: 'modista_app/nuevo' })).toHaveLength(1);
   });
 
   it('shows an error with a retry when the list fails', async () => {
